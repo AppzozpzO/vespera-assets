@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#241b14;font-size:13px;line-height:1.48;padding:4px 0}
+.vs-card{position:relative;background:repeating-linear-gradient(45deg,rgba(48,34,20,0.018) 0px,rgba(48,34,20,0.018) 2px,transparent 2px,transparent 6px),repeating-linear-gradient(-45deg,rgba(255,244,222,0.028) 0px,rgba(255,244,222,0.028) 1px,transparent 1px,transparent 5px),radial-gradient(ellipse at 82% 8%,rgba(235,222,198,0.34),transparent 52%),linear-gradient(164deg,#c9bca4 0%,#bdb096 100%);border:1px solid #6b553b;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(18,12,8,0.36),inset 0 0 0 3px #c3b59d,inset 0 0 0 4px rgba(84,64,40,0.42),inset 0 0 26px rgba(52,36,20,0.16);min-width:0;max-width:100%;transition:border-color 0.25s,box-shadow 0.25s}
+.vs-card.gallery-open{min-height:680px}
+.vs-card.is-nsfw{border-color:#6d3135;box-shadow:0 6px 22px rgba(42,14,16,0.42),inset 0 0 0 3px #c2aea6,inset 0 0 0 4px rgba(109,49,53,0.46),inset 0 0 28px rgba(82,28,32,0.2)}
+.vs-corner{position:absolute;width:14px;height:14px;pointer-events:none;z-index:3;border-color:#694f30;border-style:solid}
+.vs-corner.tl{top:6px;left:6px;border-width:1.5px 0 0 1.5px}
+.vs-corner.tr{top:6px;right:6px;border-width:1.5px 1.5px 0 0}
+.vs-corner.bl{bottom:6px;left:6px;border-width:0 0 1.5px 1.5px}
+.vs-corner.br{bottom:6px;right:6px;border-width:0 1.5px 1.5px 0}
+.vs-card.is-nsfw .vs-corner{border-color:#6d3135}
+.vs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px 9px;background:linear-gradient(180deg,rgba(78,58,34,0.14),rgba(78,58,34,0.03));border-bottom:1px solid rgba(84,64,40,0.36);cursor:pointer;user-select:none;min-width:0}
+.vs-head-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.vs-title{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-weight:700;font-size:15px;color:#2c2015;letter-spacing:0.8px;display:inline-flex;align-items:center;gap:5px}
+.vs-emblem{width:14px;height:14px;flex:none;color:#624829}
+.vs-loc{font-size:11.5px;color:#4a3b2c}
+.vs-meta{display:flex;align-items:center;gap:5px;font-size:11px;color:#3d3023;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.vs-chip{padding:1px 6px;border-radius:2px;background:rgba(52,38,24,0.08);border:1px solid rgba(84,64,40,0.32);color:#30251b;font-size:11px;white-space:nowrap}
+.vs-chip.silver{color:#4b3617;border-color:rgba(104,78,40,0.44);background:rgba(130,98,48,0.16)}
+.vs-chip.load-ok{color:#264230;border-color:rgba(54,84,64,0.42);background:rgba(54,84,64,0.14)}
+.vs-chip.load-mid{color:#5a3b0f;border-color:rgba(128,88,30,0.46);background:rgba(148,104,38,0.18)}
+.vs-chip.load-hi{color:#5e1d20;border-color:rgba(116,38,42,0.52);background:rgba(126,42,46,0.2)}
+.vs-seal{font-size:10px;padding:1px 6px;border-radius:2px;letter-spacing:0.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,244,220,0.2),0 1px 2px rgba(24,14,8,0.22)}
+.vs-seal.signed{background:#3e5947;border-color:#2d4234;color:#e3ddd0}
+.vs-seal.ext{background:#52405c;border-color:#3c2d44;color:#e4dceb}
+.vs-seal.nsfw{background:#732d31;border-color:#561f22;color:#eedfd9}
+.vs-sync{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#4f4030;padding:1px 5px;border-radius:2px;white-space:nowrap}
+.vs-sync-dot{width:6px;height:6px;border-radius:50%;background:#7c3838;flex:none;display:inline-block}
+.vs-sync.live .vs-sync-dot{background:#366346;box-shadow:0 0 0 2px rgba(54,99,70,0.2)}
+.vs-toggle{color:#564024;font-size:11px;font-weight:600;margin-left:2px}
+.vs-body{padding:10px 15px 14px;display:flex;flex-direction:column;gap:10px}
+.vs-body.collapsed{display:none}
+.vs-rule{position:relative;height:1px;background:rgba(84,64,40,0.34);margin:2px 0}
+.vs-rule::after{content:'◆';position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:8px;color:#6c5230;background:#c2b49c;padding:0 6px}
+.vs-tabs{display:flex;align-items:flex-end;gap:5px;flex-wrap:wrap;border-bottom:1px solid rgba(84,64,40,0.42);padding:0 2px}
+.vs-tab{position:relative;top:1px;padding:5px 14px;border-radius:4px 4px 0 0;border:1px solid rgba(84,64,40,0.3);border-bottom-color:rgba(84,64,40,0.42);background:#b3a48d;color:#473829;font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-size:12.5px;font-weight:700;letter-spacing:0.6px;cursor:pointer;transition:background 0.16s,color 0.16s}
+.vs-tab:hover{background:#c5b79f;color:#241b14}
+.vs-tab.active{background:#cfc2ad;border-color:#6e573a;border-bottom-color:#cfc2ad;color:#211710;box-shadow:inset 0 2px 0 rgba(124,94,50,0.36)}
+.vs-gallery-entry{margin-left:auto;margin-bottom:4px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:3px;border:1px solid #6e573a;background:rgba(67,50,34,0.12);color:#2c2015;font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-size:11.5px;font-weight:700;letter-spacing:0.4px;cursor:pointer;transition:background 0.15s,border-color 0.15s;white-space:nowrap}
+.vs-gallery-entry:hover{background:#433222;border-color:#2c2015;color:#e7dcc8}
+.vs-gallery-entry svg{width:13px;height:13px;flex:none}
+.vs-panel{display:none;flex-direction:column;gap:10px;background:#cfc2ad;border:1px solid rgba(84,64,40,0.36);border-top:none;border-radius:0 0 4px 4px;padding:11px 11px 12px;margin-top:-10px;box-shadow:inset 0 1px 0 rgba(242,232,210,0.22)}
+.vs-panel.active{display:flex}
+.vs-sec-title{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-size:12px;font-weight:700;color:#332517;letter-spacing:0.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(84,64,40,0.26);padding-bottom:3px}
+.vs-sec-label{display:inline-flex;align-items:center;gap:6px}
+.vs-status-dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.vs-status-dot.on{background:#366346;box-shadow:0 0 0 2px rgba(54,99,70,0.2)}
+.vs-status-dot.off{background:#7d7061;opacity:0.75}
+.vs-subtle{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:11px;color:#5a4a39;font-weight:400}
+.vs-btn{padding:4px 10px;border-radius:3px;border:1px solid #755e40;background:#c5b69e;color:#281d14;font-size:11.5px;cursor:pointer;transition:background 0.15s,border-color 0.15s,transform 0.08s;box-shadow:inset 0 1px 0 rgba(245,235,215,0.22)}
+.vs-btn:hover:not(:disabled){background:#d3c7b2;border-color:#564026}
+.vs-btn:active:not(:disabled){transform:translateY(1px)}
+.vs-btn:disabled{opacity:0.45;cursor:not-allowed}
+.vs-btn.primary{background:#433222;border-color:#2c2015;color:#e5dac6;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,240,210,0.12)}
+.vs-btn.primary:hover:not(:disabled){background:#543f2b}
+.vs-btn.ghost{background:transparent;color:#4a3b2c;border-color:rgba(84,64,40,0.34);box-shadow:none}
+.vs-btn.ghost:hover:not(:disabled){background:rgba(52,38,24,0.09);color:#211710}
+.vs-btn.mini{padding:2px 7px;font-size:11px}
+.vs-btn.icon{padding:2px 6px;font-size:12px;line-height:1.1}
+.vs-box{background:rgba(52,38,24,0.06);border:1px solid rgba(84,64,40,0.28);border-radius:4px;padding:8px 10px}
+.vs-vital-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.vs-vital{background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.28);border-radius:4px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:inset 0 1px 0 rgba(242,232,210,0.16)}
+.vs-vital-lbl{font-size:10.5px;color:#5a4a39;letter-spacing:0.3px}
+.vs-vital-val{font-size:13.5px;font-weight:700;color:#241b14;overflow-wrap:anywhere}
+.vs-ruler-box{background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.3);border-radius:4px;padding:8px 10px}
+.vs-ruler-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:#33261b;margin-bottom:5px;gap:6px}
+.vs-ruler{position:relative;height:10px;border-radius:2px;background:rgba(36,26,16,0.19);border:1px solid rgba(74,56,34,0.48);overflow:hidden;box-shadow:inset 0 1px 2px rgba(24,16,8,0.22)}
+.vs-ruler::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgba(34,24,14,0.42) calc(25% - 1px),rgba(34,24,14,0.42) 25%)}
+.vs-ruler-fill{height:100%;transition:width 0.28s ease;box-shadow:inset 0 1px 0 rgba(255,245,220,0.22)}
+.vs-fill-safe{background:linear-gradient(90deg,#4c6b56,#3a5442)}
+.vs-fill-mid{background:linear-gradient(90deg,#a67a34,#855a1c)}
+.vs-fill-hi{background:linear-gradient(90deg,#923b38,#6e2225)}
+.vs-fill-gold{background:linear-gradient(90deg,#997743,#755528)}
+.vs-ruler.plain::after{display:none}
+.vs-ticks{display:flex;justify-content:space-between;font-size:9.5px;color:#5a4a39;margin-top:3px;padding:0 1px}
+.vs-stamina-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:2px;font-size:12px;font-weight:700;border:1px solid transparent;width:fit-content}
+.vs-stamina-ok{background:rgba(54,88,64,0.16);border-color:rgba(54,88,64,0.4);color:#264230}
+.vs-stamina-mid{background:rgba(148,104,38,0.18);border-color:rgba(128,88,30,0.42);color:#5a3b0f}
+.vs-stamina-low{background:rgba(126,42,46,0.2);border-color:rgba(116,38,42,0.46);color:#5e1d20}
+.vs-credit-box{background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.28);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:7px}
+.vs-credit-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#2b2016}
+.vs-subj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.vs-subj{background:rgba(48,34,20,0.06);border:1px solid rgba(84,64,40,0.22);border-radius:3px;padding:5px 6px}
+.vs-subj-top{display:flex;justify-content:space-between;font-size:10.5px;color:#3d2f22;margin-bottom:3px;gap:3px}
+.vs-mini-bar{height:4px;border-radius:2px;background:rgba(36,26,16,0.16);overflow:hidden}
+.vs-mini-fill{height:100%;background:#7c5d32;transition:width 0.24s ease}
+.vs-bag-list{display:flex;flex-direction:column;gap:5px}
+.vs-bag-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.24);border-radius:3px}
+.vs-bag-info{min-width:0;flex:1}
+.vs-bag-name{font-size:12px;font-weight:600;color:#281d14}
+.vs-bag-desc{font-size:11px;color:#544536;margin-top:1px;overflow-wrap:anywhere}
+.vs-empty{font-size:11.5px;color:#5d4d3c;padding:3px 0}
+.vs-absent-empty{padding:9px 11px;border:1px dashed rgba(84,64,40,0.34);border-radius:4px;background:rgba(48,34,20,0.04);color:#5c4d3e;font-size:11.5px;text-align:center}
+.vs-foot{font-size:11.5px;color:#403224;background:rgba(52,38,24,0.08);border-left:2.5px solid #755b39;padding:6px 9px;border-radius:0 3px 3px 0;display:flex;flex-direction:column;gap:3px}
+.vs-role-list{display:flex;flex-direction:column;gap:8px}
+.vs-role-card{background:rgba(218,207,188,0.48);border:1.5px solid #6f573a;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgba(28,18,10,0.12),inset 0 1px 0 rgba(250,240,220,0.24);transition:border-color 0.16s,background 0.16s}
+.vs-role-card.is-present{border-left:4px solid #3a5e47}
+.vs-role-card.partner{border-color:#7d5928;border-left:4px solid #7d4c24;background:rgba(156,120,62,0.14)}
+.vs-role-card.is-absent{background:rgba(58,48,38,0.06);border:1px dashed rgba(84,64,40,0.38);box-shadow:none;opacity:0.94}
+.vs-role-card.is-absent.is-open{opacity:1;border-style:solid;background:rgba(68,54,40,0.08)}
+.vs-role-head{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:11px;align-items:center;padding:8px 11px;background:transparent;border:none;text-align:left;cursor:pointer;color:inherit;font-family:inherit;transition:background 0.14s}
+.vs-role-card.is-absent .vs-role-head{grid-template-columns:42px minmax(0,1fr) auto;padding:6px 10px;gap:9px}
+.vs-role-head:hover{background:rgba(52,38,24,0.07)}
+.vs-avatar-btn{width:48px;height:48px;aspect-ratio:1 / 1;padding:0;border:1.5px solid #745c3c;border-radius:6px;background:#b5a68f;color:#312418;font-family:Georgia,"Songti SC",serif;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:none;box-shadow:inset 0 0 0 1px rgba(242,232,210,0.22),0 1px 3px rgba(22,14,8,0.24)}
+.vs-role-card.is-absent .vs-avatar-btn{width:42px;height:42px;aspect-ratio:1 / 1;font-size:16px;filter:saturate(0.76)}
+.vs-avatar-btn:hover{border-color:#433222;filter:none}
+.vs-avatar-btn img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
+.vs-role-ident{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vs-role-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vs-role-name{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-size:14px;font-weight:700;color:#231911}
+.vs-role-card.is-absent .vs-role-name{font-size:13px;color:#3e3226}
+.vs-role-badge{font-size:10px;padding:1px 6px;border-radius:2px;background:#6e2d31;color:#ede0da;font-weight:600;line-height:1.4}
+.vs-role-badge.here{background:#345740;color:#e6e2d6}
+.vs-role-badge.away{background:rgba(92,78,64,0.24);color:#4d4032;border:1px solid rgba(92,78,64,0.28)}
+.vs-role-tag{font-size:11px;color:#594734;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-role-right{display:flex;align-items:center;gap:6px;flex:none}
+.vs-role-aff{font-size:11px;color:#3b2d1f;padding:1px 7px;border:1px solid rgba(84,64,40,0.34);border-radius:2px;background:rgba(222,211,191,0.55);white-space:nowrap}
+.vs-role-chev{width:22px;height:22px;border:1px solid rgba(84,64,40,0.38);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#4a3824;background:rgba(52,38,24,0.06);flex:none}
+.vs-role-body{display:none;gap:14px;align-items:start;padding:11px 12px 12px;border-top:1px solid rgba(84,64,40,0.26);background:rgba(46,34,22,0.04)}
+.vs-role-card.is-present.is-open .vs-role-body{display:grid;grid-template-columns:168px minmax(0,1fr)}
+.vs-role-card.is-absent.is-open .vs-role-body{display:grid;grid-template-columns:136px minmax(0,1fr)}
+.vs-role-portrait-wrap{display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}
+.vs-role-portrait{position:relative;width:168px;aspect-ratio:832 / 1216;border:1.5px solid #6b5235;border-radius:5px;overflow:hidden;background:linear-gradient(160deg,#b7a891,#a7967d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#4a3b2a;font-size:11.5px;text-align:center;cursor:pointer;box-shadow:inset 0 0 14px rgba(32,22,12,0.16),0 3px 10px rgba(24,16,8,0.24);transition:border-color 0.16s,transform 0.12s}
+.vs-role-card.is-absent .vs-role-portrait{width:136px;aspect-ratio:832 / 1216}
+.vs-role-portrait:hover{border-color:#3a2b1a;transform:translateY(-1px)}
+.vs-role-portrait img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.vs-zoom-pill{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:3px;background:rgba(32,23,15,0.72);border:1px solid rgba(226,208,176,0.45);color:#efe4ce;font-size:10px;line-height:1.3;pointer-events:none;backdrop-filter:blur(2px)}
+.vs-portrait-mono{font-family:Georgia,"Songti SC",serif;font-size:40px;font-weight:700;color:rgba(52,38,24,0.3);line-height:1}
+.vs-role-portrait-cap{font-size:10.5px;color:#544434}
+.vs-role-fields{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
+.vs-aff-bar-wrap{display:flex;align-items:center;gap:7px;font-size:11px;color:#4a3b2c}
+.vs-aff-bar{flex:1;height:6px;border-radius:2px;background:rgba(36,26,16,0.16);overflow:hidden;border:1px solid rgba(84,64,40,0.28)}
+.vs-aff-fill{height:100%;background:linear-gradient(90deg,#8b6540,#6e393b)}
+.vs-role-field{display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-left:2.5px solid #755b39;background:rgba(52,38,24,0.06);overflow-wrap:anywhere}
+.vs-role-field.thought{border-left-color:#5a4663;background:rgba(82,62,92,0.08)}
+.vs-role-field.wear{border-left-color:#3f5b48;background:rgba(58,86,66,0.08)}
+.vs-role-field.nsfw{border-left-color:#722e32;background:rgba(114,46,50,0.1)}
+.vs-role-field.futa{border-left-color:#5f3a5c;background:rgba(95,58,92,0.11)}
+.vs-role-field-label{font-size:10.5px;font-weight:700;color:#4c3923}
+.vs-role-field.thought .vs-role-field-label{color:#46344f}
+.vs-role-field.wear .vs-role-field-label{color:#2e4635}
+.vs-role-field.nsfw .vs-role-field-label{color:#5e2125}
+.vs-role-field.futa .vs-role-field-label{color:#4b2a48}
+.vs-role-field-value{font-size:12px;line-height:1.48;color:#241b14}
+.vs-role-section-title{margin-top:3px;padding-top:6px;border-top:1px dashed rgba(108,42,46,0.36);font-size:11px;font-weight:700;letter-spacing:0.5px;color:#5e2125}
+.vs-fold-box{border:1px dashed rgba(84,64,40,0.36);border-radius:4px;background:rgba(52,38,24,0.04);overflow:hidden}
+.vs-fold-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:transparent;border:none;font-family:Georgia,"Songti SC",serif;font-size:12px;font-weight:700;color:#4a3c2e;cursor:pointer;text-align:left}
+.vs-fold-head:hover{background:rgba(52,38,24,0.07)}
+.vs-fold-head-right{display:inline-flex;align-items:center;gap:6px}
+.vs-fold-box.is-open .vs-fold-head{border-bottom:1px solid rgba(84,64,40,0.22)}
+.vs-fold-body{display:none;padding:8px}
+.vs-fold-box.is-open .vs-fold-body{display:block}
+.vs-fold{border:1px solid rgba(84,64,40,0.32);border-radius:4px;background:rgba(52,38,24,0.04)}
+.vs-fold > summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;font-family:Georgia,"Songti SC",serif;font-size:12px;font-weight:700;color:#3d2e1e;cursor:pointer;list-style:none}
+.vs-fold > summary::-webkit-details-marker{display:none}
+.vs-fold > summary:hover{background:rgba(52,38,24,0.07)}
+.vs-fold[open] > summary{border-bottom:1px solid rgba(84,64,40,0.24)}
+.vs-groups{display:flex;flex-direction:column;gap:6px}
+.vs-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.vs-glabel{font-size:10.5px;color:#5a4a39;min-width:30px;font-weight:600}
+.vs-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:3px;border:1px solid rgba(84,64,40,0.38);background:#c5b79f;color:#241b14;font-size:12px;cursor:pointer;transition:all 0.14s}
+.vs-pill:hover{border-color:#5a4224;background:#d2c5ae}
+.vs-pill.active{border-color:#342517;background:#433222;color:#e7dcc8}
+.vs-pill.active .vs-dot{color:#dfc088}
+.vs-pill.cat-op{border-left:3px solid #823e2e}
+.vs-pill.cat-ma{border-left:3px solid #35505e}
+.vs-pill.cat-se{border-left:3px solid #564060}
+.vs-pill.cat-mo{border-left:3px solid #69602c}
+.vs-pill.cat-ex{border-left:3px solid #6e292d}
+.vs-pill.frag{border-style:dashed;border-color:#743438;background:rgba(116,52,56,0.12);color:#521d20}
+.vs-pill.frag:hover{background:rgba(116,52,56,0.2)}
+.vs-dot{font-size:10px;color:#6c4f27}
+.vs-root-code{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0.3px}
+.vs-detail{background:rgba(52,38,24,0.08);border:1px solid #745d3f;border-radius:4px;padding:8px 10px;display:none;flex-direction:column;gap:6px}
+.vs-detail.show{display:flex}
+.vs-detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vs-detail-name{font-family:Georgia,"Songti SC",serif;font-weight:700;color:#281d13;font-size:13.5px}
+.vs-tag{font-size:10.5px;padding:1px 6px;border-radius:2px;background:rgba(52,38,24,0.09);border:1px solid rgba(84,64,40,0.3);color:#423324}
+.vs-detail-desc{font-size:12px;color:#2d2219}
+.vs-detail-sub{font-size:11px;color:#5a4938}
+.vs-pre-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed rgba(84,64,40,0.28)}
+.vs-pre-lbl{font-size:11px;color:#4f3f2f}
+.vs-toggle-btn{padding:2px 8px;border-radius:3px;border:1px solid rgba(84,64,40,0.42);background:#c2b49b;color:#382b1e;font-size:11px;cursor:pointer}
+.vs-toggle-btn.on{background:#6e2d31;border-color:#511e21;color:#efe3de;font-weight:600}
+.vs-composer{background:rgba(48,34,20,0.07);border:1px solid #776042;border-radius:4px;padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.vs-slots{display:flex;flex-wrap:wrap;gap:5px;min-height:30px;align-items:center;padding:5px 7px;background:rgba(40,28,16,0.07);border:1px dashed rgba(84,64,40,0.38);border-radius:3px}
+.vs-slot-empty{font-size:11.5px;color:#5d4d3c}
+.vs-slot{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:3px;background:#bfaf94;border:1px solid #735c3e;font-size:11.5px;color:#241b14}
+.vs-slot.frag{border-style:dashed;border-color:#743438;background:rgba(116,52,56,0.14);color:#521d20}
+.vs-slot-mini{border:1px solid rgba(84,64,40,0.4);background:#cfc2ad;color:#4a3925;border-radius:2px;font-size:10px;padding:0 3px;line-height:1.45;cursor:pointer}
+.vs-slot-mini.on{background:#6e2d31;border-color:#511e21;color:#efe3de}
+.vs-slot-act{background:none;border:none;color:#594429;cursor:pointer;font-size:11.5px;line-height:1;padding:0 2px}
+.vs-slot-act:hover{color:#1f160f}
+.vs-warn{font-size:11.5px;color:#5e1d20;background:rgba(118,40,44,0.14);border:1px solid rgba(110,36,40,0.4);border-radius:3px;padding:4px 8px;display:none}
+.vs-warn.show{display:block}
+.vs-ctrl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.vs-seg{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vs-seg-lbl{font-size:11px;color:#4f3f2f;margin-right:2px}
+.vs-seg-btn{padding:2px 9px;border-radius:3px;border:1px solid rgba(84,64,40,0.44);background:#c2b49b;color:#382b1e;font-size:11.5px;cursor:pointer}
+.vs-seg-btn.on{background:#433222;border-color:#2c2015;color:#e7dcc8;font-weight:600}
+.vs-seg-btn.on.heavy{background:#6e2d31;border-color:#511e21;color:#efe3de}
+.vs-seg-btn.on.light{background:#37505c;border-color:#263842;color:#dde5e8}
+.vs-load-est{font-size:11px;color:#403224;padding:2px 7px;border-radius:2px;background:rgba(52,38,24,0.1);border:1px solid rgba(84,64,40,0.3);white-space:nowrap}
+.vs-load-est.over{color:#5e1d20;background:rgba(118,40,44,0.16);border-color:rgba(110,36,40,0.42);font-weight:600}
+.vs-mode-row{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 7px;background:rgba(52,38,24,0.08);border-radius:3px;border:1px solid rgba(84,64,40,0.24)}
+.vs-mode-row.show{display:flex}
+.vs-input{width:100%;background:#d4c8b4;border:1px solid rgba(84,64,40,0.42);border-radius:3px;padding:5px 8px;color:#241b14;font-size:12px;outline:none}
+.vs-input::placeholder{color:#6a5a49}
+.vs-input:focus{border-color:#5a4122;background:#d8ccb8}
+.vs-preview{font-size:11.5px;color:#2b2016;background:rgba(52,38,24,0.09);border-left:2.5px solid #6f5432;border-radius:0 3px 3px 0;padding:5px 8px;word-break:break-word}
+.vs-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vs-toast{font-size:11.5px;color:#264230;font-weight:600;margin-left:auto}
+.vs-save-box{display:none;flex-direction:column;gap:5px;padding:7px 8px;background:rgba(48,34,20,0.1);border:1px solid rgba(84,64,40,0.4);border-radius:3px}
+.vs-save-box.show{display:flex}
+.vs-saved-list{display:flex;flex-direction:column;gap:5px}
+.vs-saved-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 8px;background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.26);border-radius:3px}
+.vs-saved-main{min-width:0;flex:1}
+.vs-saved-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vs-saved-name{font-size:12px;font-weight:700;color:#281d13}
+.vs-saved-seq{font-family:Georgia,"Times New Roman",serif;font-size:11.5px;color:#543e21}
+.vs-saved-memo{font-size:11px;color:#4f4030;margin-top:2px;overflow-wrap:anywhere}
+.vs-saved-btns{display:flex;gap:4px;flex:none}
+.vs-codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:5px}
+.vs-codex-card{padding:5px 7px;border-radius:3px;border:1px solid rgba(84,64,40,0.28);background:rgba(52,38,24,0.06);display:flex;flex-direction:column;gap:2px}
+.vs-codex-card.locked{opacity:0.66;border-style:dashed;background:rgba(40,28,16,0.04)}
+.vs-codex-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px}
+.vs-codex-desc{font-size:10.5px;color:#493b2d;line-height:1.38}
+.vs-sched-notice{padding:8px 10px;border:1px solid rgba(110,40,44,0.38);border-left:3px solid #6e2d31;border-radius:3px;background:rgba(110,40,44,0.1);color:#4f1f22;font-size:12px;line-height:1.5}
+.vs-sched-notice.break{border-color:rgba(55,80,92,0.38);border-left-color:#37505c;background:rgba(55,80,92,0.1);color:#233740}
+.vs-day-card{display:flex;flex-direction:column;background:rgba(52,38,24,0.07);border:1px solid rgba(84,64,40,0.26);border-radius:4px;padding:4px 10px}
+.vs-slot-row{display:flex;gap:10px;padding:6px 4px;border-bottom:1px dashed rgba(84,64,40,0.24)}
+.vs-slot-row:last-child{border-bottom:none}
+.vs-slot-row.current{background:rgba(130,96,46,0.16);border-left:2.5px solid #755427;padding-left:7px;border-radius:2px}
+.vs-slot-time{flex:none;width:36px;color:#5a411f;font-size:11px;font-weight:700}
+.vs-slot-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.vs-slot-name{font-size:12px;color:#241b14;font-weight:600}
+.vs-slot-sub{font-size:10.5px;color:#574736}
+.vs-season-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.vs-season-btn{padding:3px 9px;border-radius:3px;border:1px solid rgba(84,64,40,0.38);background:#c0b29a;color:#3d2f21;font-size:11px;cursor:pointer}
+.vs-season-btn.on{background:#433222;border-color:#2c2015;color:#e7dcc8;font-weight:600}
+.vs-cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:10px;color:#5a4a39;margin-top:6px;margin-bottom:3px}
+.vs-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.vs-cal-cell{position:relative;padding:4px 2px;border-radius:2px;border:1px solid rgba(84,64,40,0.26);background:#c6b8a0;color:#2b2016;font-size:11px;text-align:center;cursor:pointer;line-height:1.25}
+.vs-cal-cell:hover{border-color:#6e522d;background:#d2c5ae}
+.vs-cal-cell.rest{background:rgba(48,34,20,0.08);color:#5c4c3b;border-style:dashed}
+.vs-cal-cell.holiday{background:rgba(114,44,48,0.16);border-color:rgba(114,44,48,0.44);color:#591e21;font-weight:600}
+.vs-cal-cell.exam{background:rgba(148,108,44,0.22);border-color:rgba(116,84,32,0.52);color:#422d10;font-weight:600}
+.vs-cal-cell.today{box-shadow:inset 0 0 0 1.5px #332416;font-weight:700}
+.vs-cal-cell.selected{background:#433222;border-color:#2c2015;color:#e7dcc8}
+.vs-cal-tag{display:block;font-size:8.5px;line-height:1.1;opacity:0.9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vs-cal-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#544535;margin-top:6px}
+@media (max-width:560px){
+  .vs-head{flex-direction:column;align-items:flex-start;padding:10px 12px}
+  .vs-meta{justify-content:flex-start;width:100%}
+  .vs-body{padding:8px 11px 12px}
+  .vs-panel{padding:9px 9px 10px}
+  .vs-vital-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs-subj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs-role-card.is-present.is-open .vs-role-body,.vs-role-card.is-absent.is-open .vs-role-body{grid-template-columns:1fr}
+  .vs-role-portrait,.vs-role-card.is-absent .vs-role-portrait{width:min(100%,210px);margin:0 auto}
+  .vs-tab{padding:5px 10px;font-size:12px}
+  .vs-gallery-entry{padding:3px 8px;font-size:11px}
+  .vs-cal-cell{font-size:10px;padding:3px 1px}
+}
+@media (max-width:360px){
+  .vs-vital-grid{grid-template-columns:1fr}
+  .vs-codex-grid{grid-template-columns:1fr}
+  .vs-role-head{grid-template-columns:44px minmax(0,1fr) auto;gap:8px}
+  .vs-avatar-btn{width:44px;height:44px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="vs-card" id="vs-root">
+  <span class="vs-corner tl"></span><span class="vs-corner tr"></span><span class="vs-corner bl"></span><span class="vs-corner br"></span>
+  <div class="vs-head" id="vs-toggle">
+    <div class="vs-head-left">
+      <span class="vs-title"><svg class="vs-emblem" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 2.5v4.2a3 3 0 0 0 6 0V2.5"/><path d="M8 9.7v4.3"/><path d="M6.2 14h3.6"/></svg>维斯佩拉词卷</span>
+      <span class="vs-loc" id="vs-loc-chip"></span>
+      <span id="vs-contract-badge" class="vs-seal signed" style="display:none">契约</span>
+      <span id="vs-ext-badge" class="vs-seal ext" style="display:none">双态</span>
+      <span id="vs-nsfw-badge" class="vs-seal nsfw" style="display:none">亲密</span>
+    </div>
+    <div class="vs-meta">
+      <span class="vs-chip" id="vs-time-chip"></span>
+      <span class="vs-chip" id="vs-partner-chip"></span>
+      <span class="vs-chip silver" id="vs-silver-chip"></span>
+      <span class="vs-chip load-ok" id="vs-load-chip"></span>
+      <span class="vs-sync" id="vs-sync-chip" title="等待连接"><span class="vs-sync-dot"></span><span id="vs-src-txt">未连接</span></span>
+      <button type="button" class="vs-btn ghost icon" id="vs-refresh" title="刷新">↻</button>
+      <span class="vs-toggle" id="vs-arrow">收起</span>
+    </div>
+  </div>
+
+  <div class="vs-body" id="vs-body">
+    <div class="vs-tabs" role="tablist" aria-label="维斯佩拉词卷">
+      <button type="button" class="vs-tab active" data-tab="status" role="tab">状态</button>
+      <button type="button" class="vs-tab" data-tab="roles" role="tab">角色</button>
+      <button type="button" class="vs-tab" data-tab="cast" role="tab">构筑</button>
+      <button type="button" class="vs-tab" data-tab="schedule" role="tab">历表</button>
+      <button type="button" class="vs-gallery-entry" id="vs-open-gallery" title="打开全院立绘图库"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="6" cy="6.5" r="1.2"/><path d="M2.5 11.5l3.3-3 2.5 2.2 2.2-2 3 2.8"/></svg>立绘图库</button>
+    </div>
+
+    <div class="vs-panel active" data-panel="status">
+      <div class="vs-vital-grid">
+        <div class="vs-vital">
+          <span class="vs-vital-lbl">词长上限</span>
+          <span class="vs-vital-val" id="vs-cap-txt">2 词</span>
+        </div>
+        <div class="vs-vital">
+          <span class="vs-vital-lbl">银铢</span>
+          <span class="vs-vital-val" id="vs-silver-txt">60 银</span>
+        </div>
+        <div class="vs-vital">
+          <span class="vs-vital-lbl">体力</span>
+          <span class="vs-stamina-pill vs-stamina-ok" id="vs-stamina-txt">充沛</span>
+        </div>
+        <div class="vs-vital">
+          <span class="vs-vital-lbl">反噬</span>
+          <span class="vs-vital-val" id="vs-reflux-txt" style="font-size:12px">无</span>
+        </div>
+      </div>
+      <div class="vs-ruler-box">
+        <div class="vs-ruler-top">
+          <span>整体负荷</span>
+          <strong id="vs-load-txt">0 / 20・平静</strong>
+        </div>
+        <div class="vs-ruler"><div class="vs-ruler-fill vs-fill-safe" id="vs-load-bar" style="width:0%"></div></div>
+        <div class="vs-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+      </div>
+
+      <div class="vs-sec-title"><span>学分</span><span class="vs-subtle" id="vs-stage-txt">1年级</span></div>
+      <div class="vs-credit-box">
+        <div class="vs-credit-head">
+          <strong id="vs-credit-txt">0 / 12</strong>
+          <span class="vs-subtle" id="vs-credit-meta">额外 +0</span>
+        </div>
+        <div class="vs-ruler plain"><div class="vs-ruler-fill vs-fill-gold" id="vs-credit-bar" style="width:0%"></div></div>
+        <div class="vs-subj-grid" id="vs-subj-grid"></div>
+      </div>
+
+      <div class="vs-sec-title"><span>行囊</span><span class="vs-subtle" id="vs-bag-count"></span></div>
+      <div class="vs-bag-list" id="vs-bag-list"></div>
+
+      <div class="vs-foot" id="vs-foot"></div>
+    </div>
+
+    <div class="vs-panel" data-panel="roles">
+      <div id="vs-present-sec">
+        <div class="vs-sec-title"><span class="vs-sec-label"><span class="vs-status-dot on"></span>当前人物</span><span class="vs-subtle" id="vs-present-count">0 位</span></div>
+        <div class="vs-role-list" id="vs-current-roles" style="margin-top:6px"></div>
+      </div>
+      <div class="vs-fold-box" id="vs-main-absent-box" style="display:none">
+        <button type="button" class="vs-fold-head" id="vs-main-absent-btn" aria-expanded="false">
+          <span class="vs-sec-label"><span class="vs-status-dot off"></span>不在场</span>
+          <span class="vs-fold-head-right"><span class="vs-subtle" id="vs-main-absent-count"></span><span class="vs-role-chev" id="vs-main-absent-chev">+</span></span>
+        </button>
+        <div class="vs-fold-body"><div class="vs-role-list" id="vs-main-absent-roles"></div></div>
+      </div>
+    </div>
+
+    <div class="vs-panel" data-panel="cast">
+      <div>
+        <div class="vs-sec-title"><span>已掌握词根</span><span class="vs-subtle" id="vs-known-count"></span></div>
+        <div class="vs-groups" id="vs-groups" style="margin-top:6px"></div>
+      </div>
+
+      <div class="vs-detail" id="vs-detail">
+        <div class="vs-detail-top">
+          <span class="vs-detail-name" id="vs-d-name"></span>
+          <span class="vs-tag" id="vs-d-meta"></span>
+          <button type="button" class="vs-btn primary mini" id="vs-add-btn">+ 加入</button>
+        </div>
+        <div class="vs-detail-desc" id="vs-d-desc"></div>
+        <div class="vs-detail-sub" id="vs-d-sub"></div>
+        <div class="vs-pre-row">
+          <span class="vs-pre-lbl">标记：</span>
+          <button type="button" class="vs-toggle-btn" id="vs-pre-accent">重音</button>
+          <button type="button" class="vs-toggle-btn" id="vs-pre-elong">延拍</button>
+        </div>
+      </div>
+
+      <div id="vs-frag-wrap" style="display:none">
+        <div class="vs-sec-title"><span>未译残词</span></div>
+        <div class="vs-group" id="vs-frag-list" style="margin-top:5px"></div>
+      </div>
+
+      <div class="vs-composer">
+        <div class="vs-sec-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">
+          <span>组合栏</span>
+          <span class="vs-subtle" id="vs-slot-count">0 / 2</span>
+        </div>
+        <div class="vs-slots" id="vs-slots"><span class="vs-slot-empty">点选词根或残词</span></div>
+        <div class="vs-warn" id="vs-warn"></div>
+        <div class="vs-ctrl-row">
+          <div class="vs-seg" id="vs-intensity">
+            <span class="vs-seg-lbl">力度：</span>
+            <button type="button" class="vs-seg-btn light" data-int="轻" title="尺许内隐秘施法">轻</button>
+            <button type="button" class="vs-seg-btn on" data-int="中" title="常规稳定咏唱">中</button>
+            <button type="button" class="vs-seg-btn heavy" data-int="重" title="强化效果，额外 +1 负荷">重</button>
+          </div>
+          <span class="vs-load-est" id="vs-load-est">+0</span>
+        </div>
+        <div class="vs-mode-row" id="vs-mode-row">
+          <span class="vs-seg-lbl">声部：</span>
+          <button type="button" class="vs-seg-btn on" id="vs-mode-single">单人</button>
+          <button type="button" class="vs-seg-btn" id="vs-mode-dual">双人合吟</button>
+          <span class="vs-subtle" id="vs-mode-hint"></span>
+        </div>
+        <input type="text" class="vs-input" id="vs-note" placeholder="施法意图（可选）">
+        <div class="vs-preview" id="vs-preview">—</div>
+        <div class="vs-actions">
+          <button type="button" class="vs-btn primary" id="vs-send">填入</button>
+          <button type="button" class="vs-btn ghost" id="vs-copy">复制</button>
+          <button type="button" class="vs-btn" id="vs-save-open">保存</button>
+          <button type="button" class="vs-btn ghost" id="vs-clear">清空</button>
+          <span class="vs-toast" id="vs-toast"></span>
+        </div>
+        <div class="vs-save-box" id="vs-save-box">
+          <input type="text" class="vs-input" id="vs-save-name" placeholder="术式名称">
+          <input type="text" class="vs-input" id="vs-save-memo" placeholder="备注（可选）">
+          <div class="vs-actions">
+            <button type="button" class="vs-btn primary mini" id="vs-save-confirm">确认</button>
+            <button type="button" class="vs-btn ghost mini" id="vs-save-cancel">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="vs-sec-title"><span>自创术式</span><span class="vs-subtle" id="vs-saved-count"></span></div>
+        <div class="vs-saved-list" id="vs-saved-list" style="margin-top:5px"></div>
+      </div>
+
+      <details class="vs-fold" id="vs-codex-wrap">
+        <summary><span>公开词根图鉴</span><span class="vs-subtle" id="vs-codex-count"></span></summary>
+        <div class="vs-fold-body"><div class="vs-codex-grid" id="vs-codex-grid"></div></div>
+      </details>
+    </div>
+
+    <div class="vs-panel" data-panel="schedule">
+      <div class="vs-sec-title">
+        <span id="vs-day-heading">今日安排</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="vs-subtle" id="vs-today-meta"></span>
+          <button type="button" class="vs-btn ghost mini" id="vs-today-back" style="display:none">回到今日</button>
+        </div>
+      </div>
+      <div id="vs-today-notice" style="display:none"></div>
+      <div class="vs-day-card" id="vs-today-schedule"></div>
+
+      <div class="vs-rule"></div>
+
+      <div class="vs-sec-title"><span>四季日历</span><span class="vs-subtle" id="vs-cal-meta"></span></div>
+      <div class="vs-season-tabs" id="vs-season-tabs">
+        <button type="button" class="vs-season-btn" data-season="秋雾">秋雾</button>
+        <button type="button" class="vs-season-btn" data-season="霜休">霜休</button>
+        <button type="button" class="vs-season-btn" data-season="清光">清光</button>
+        <button type="button" class="vs-season-btn" data-season="融雾">融雾</button>
+      </div>
+      <div class="vs-box" style="padding:7px 8px">
+        <div class="vs-cal-head"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>休</span></div>
+        <div class="vs-cal-grid" id="vs-cal-grid"></div>
+        <div class="vs-cal-legend"><span>■ 今日</span><span>□ 停课</span><span>● 节庆</span><span>● 考核</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var rootScript = document.currentScript;
+  var rootEl = null;
+  if (rootScript && rootScript.previousElementSibling && rootScript.previousElementSibling.classList.contains('vs-card')){
+    rootEl = rootScript.previousElementSibling;
+  } else if (rootScript && rootScript.parentElement){
+    rootEl = rootScript.parentElement.querySelector('.vs-card');
+  }
+  if (!rootEl) rootEl = document.querySelector('.vs-card');
+  if (!rootEl) return;
+
+  /* 外置立绘清单 URL（填入 portraits.json 地址后自动拉取；留空则使用下方内置兜底） */
+  var MANIFEST_URL = 'https://raw.githubusercontent.com/AppzozpzO/vespera-assets/main/portraits.json';
+  var MANIFEST_CACHE_KEY = 'vespera.portraits.manifest.v1';
+
+  var LEX = {
+    Vel:{n:'收束',c:'op',g:'律动',h:'唇齿轻擦，收口即止',d:'让散开的效应或物体向一处聚拢、绑紧。'},
+    Sol:{n:'驱散',c:'op',g:'律动',h:'边音滑收，常作终止止损音',d:'松开现有束缚，打散并平息正在生效的术式。'},
+    Tir:{n:'导引',c:'op',g:'律动',h:'轻弹舌尖，自带指向',d:'推动效应或物体向指定方向移动、转移。'},
+    Ren:{n:'传导',c:'op',g:'律动',h:'鼻音收尾，易连读',d:'让效应顺着相接触的物体或身体一路流过去。'},
+    Mir:{n:'映照',c:'op',g:'律动',h:'双唇鼻音起手',d:'复制出镜像效果，或让两处状态保持同步。'},
+    Kal:{n:'定型',c:'op',g:'律动',h:'清音利落，划定轮廓',d:'把无形的效应或材质固定成清晰形状与硬度。'},
+    Ema:{n:'温热',c:'ma',g:'物象',h:'开口圆润，忌急气',d:'带来温度升高、暖意与微弱火光。'},
+    Niv:{n:'寒霜',c:'ma',g:'物象',h:'唇齿收紧，冷感清晰',d:'降低温度，凝出凉意与冰霜。'},
+    Sae:{n:'气流',c:'ma',g:'物象',h:'气声起手，混入呼吸',d:'唤起微风与空气流动。'},
+    Lue:{n:'水汽',c:'ma',g:'物象',h:'圆唇柔和',d:'带来湿润、水雾与温潮感。'},
+    Ori:{n:'微光',c:'ma',g:'物象',h:'清透圆润',d:'发出可见光芒并调节亮度。'},
+    Nera:{n:'影翳',c:'ma',g:'物象',h:'沉静低回',d:'吸暗周围光线，遮蔽视线。'},
+    Lyr:{n:'细丝',c:'ma',g:'物象',h:'轻盈清脆',d:'生出柔韧可绷紧的实体魔力细丝。'},
+    Pel:{n:'薄膜',c:'ma',g:'物象',h:'双唇轻爆',d:'展开一层透明平整的薄层。'},
+    Sena:{n:'敏锐',c:'se',g:'感映',h:'轻清咬字',d:'让听觉、视觉或触觉辨识度变得更清晰。'},
+    Tala:{n:'触压',c:'se',g:'感映',h:'柔和腭音',d:'在皮肤或接触面上产生按压、贴合与重量感。'},
+    Vira:{n:'震颤',c:'se',g:'感映',h:'唇齿微振',d:'引发细微的脉动、抖动与余震反馈。'},
+    Mora:{n:'钝化',c:'se',g:'感映',h:'圆缓低沉',d:'压低痛觉、听觉或过度敏感的刺激反应。'},
+    Ul:{n:'弱化',c:'mo',g:'律尺',h:'短轻圆唇',d:'压低整体力度，使效果轻浅温和。'},
+    Dra:{n:'强化',c:'mo',g:'律尺',h:'浊音推进',d:'成倍提高力度与爆发感。'},
+    Oth:{n:'延时',c:'mo',g:'律尺',h:'舌尖咬气收尾',d:'推迟触发时间，或让效果停留一段时间。'},
+    Kes:{n:'反转',c:'mo',g:'律尺',h:'清亮回钩',d:'倒置作用方向，或将受击效果原路弹回。'},
+    Lin:{n:'贴体',c:'mo',g:'律尺',h:'柔和鼻音',d:'把作用范围限定在皮肤、衣物等近身距离内。'},
+    Dua:{n:'合声',c:'mo',g:'律尺',h:'双元音锚定',d:'将两人的声部并入同一回路，共同分担负荷。'}
+  };
+  var LV_TXT = {'○':'初识','◐':'稳熟','●':'精研'};
+  var ROLE_DATA = [
+    {key:'米蕾亚',name:'米蕾亚・洛特',tag:'1 年级・合吟搭档',main:true},
+    {key:'柯莱特',name:'柯莱特・贝克',tag:'1 年级・旧抄考据',main:true},
+    {key:'伊芙琳',name:'伊芙琳・萨瓦',tag:'1 年级・协约观察生',main:true},
+    {key:'克拉拉',name:'克拉拉・维恩',tag:'校医・铭刻与药理',main:false},
+    {key:'玛德琳',name:'玛德琳・德・瓦尔',tag:'院长・语学',main:false},
+    {key:'塞琳',name:'塞琳・莫朗',tag:'音律导师',main:false},
+    {key:'诺拉',name:'诺拉・哈特',tag:'构式导师',main:false},
+    {key:'露西尔',name:'露西尔・格雷',tag:'小铺与茶室',main:false},
+    {key:'贝亚特丽丝',name:'贝亚特丽丝・诺尔',tag:'书库与禁书档',main:false}
+  ];
+  var SCHEDULE = [
+    {day:1,slots:[
+      {time:'上午',name:'语学・古义与校勘',teacher:'玛德琳',room:'讲堂'},
+      {time:'下午',name:'音律・气息与共鸣',teacher:'塞琳',room:'隔音练习室'},
+      {time:'傍晚',name:'校音自习',teacher:'',room:'练习室或寝室'}
+    ]},
+    {day:2,slots:[
+      {time:'上午',name:'构式・拼词与输出',teacher:'诺拉',room:'讲堂'},
+      {time:'下午',name:'铭刻与药理・护嗓与反噬',teacher:'克拉拉',room:'医务室'},
+      {time:'傍晚',name:'自由练习',teacher:'',room:'隔音练习室'}
+    ]},
+    {day:3,slots:[
+      {time:'上午',name:'音律・多声部合吟',teacher:'塞琳',room:'隔音练习室'},
+      {time:'下午',name:'语学・古铭考据',teacher:'玛德琳',room:'书库'},
+      {time:'傍晚',name:'合吟对拍',teacher:'',room:'隔音练习室'}
+    ]},
+    {day:4,slots:[
+      {time:'上午',name:'铭刻与药理・反噬处置',teacher:'克拉拉',room:'医务室'},
+      {time:'下午',name:'构式・实操',teacher:'诺拉',room:'隔音练习室'},
+      {time:'傍晚',name:'自习',teacher:'',room:'书库或寝室'}
+    ]},
+    {day:5,slots:[
+      {time:'上午',name:'合吟实践',teacher:'塞琳',room:'隔音练习室'},
+      {time:'下午',name:'自主研讨与补课',teacher:'',room:'讲堂或自习室'},
+      {time:'傍晚',name:'周测与复习',teacher:'',room:'讲堂'}
+    ]},
+    {day:6,slots:[
+      {time:'上午',name:'自习与补课',teacher:'',room:'书库或自习室'},
+      {time:'下午',name:'自由活动',teacher:'',room:'校园'},
+      {time:'傍晚',name:'自由活动',teacher:'',room:'校园'}
+    ]},
+    {day:7,slots:[]}
+  ];
+  var SEASONS = {
+    '秋雾':{title:'第一学期・秋雾',days:56,isBreak:false,anchors:{
+      1:{tag:'迎新',kind:'holiday',text:'迎新报到与声质初检。'},
+      14:{tag:'雾灯',kind:'holiday',text:'秋祭・雾灯夜，全天停课。'},
+      28:{tag:'校音',kind:'exam',text:'期中校音会・月例发放 40 银。'},
+      42:{tag:'风潮',kind:'exam',text:'旧崖风潮日，宜旧风塔与残碑采风。'},
+      55:{tag:'期末',kind:'exam',text:'期末合吟与实操考核。'},
+      56:{tag:'结算',kind:'exam',text:'期末结算・月例发放 40 银。'}
+    }},
+    '霜休':{title:'休整季・霜休',days:28,isBreak:true,anchors:{
+      1:{tag:'封炉',kind:'holiday',text:'封炉茶会。'},
+      14:{tag:'守声',kind:'holiday',text:'长夜守声礼。'},
+      28:{tag:'复检',kind:'exam',text:'声带复检・月例发放 40 银。'}
+    }},
+    '清光':{title:'第二学期・清光',days:56,isBreak:false,anchors:{
+      1:{tag:'复课',kind:'holiday',text:'复课校音与搭档微调。'},
+      14:{tag:'雅集',kind:'holiday',text:'清光雅集・听音辩谜会，全天停课。'},
+      28:{tag:'评演',kind:'exam',text:'期中构式评演・月例发放 40 银。'},
+      42:{tag:'采收',kind:'exam',text:'药理与温室采收日。'},
+      55:{tag:'终评',kind:'exam',text:'学年终评与结业考核。'},
+      56:{tag:'结算',kind:'exam',text:'学年终评结算・月例发放 40 银。'}
+    }},
+    '融雾':{title:'休整季・融雾',days:28,isBreak:true,anchors:{
+      1:{tag:'离院',kind:'holiday',text:'离院茶会与音牌封存。'},
+      14:{tag:'拓碑',kind:'holiday',text:'晴崖拓碑日。'},
+      28:{tag:'备档',kind:'exam',text:'迎新前备档夜・月例发放 40 银。'}
+    }}
+  };
+
+  /* 内置兜底立绘（MANIFEST_URL 留空或拉取失败时生效）：avatar 为 1024x1024，images 为 832x1216 */
+  var PORTRAIT_DATA = {
+    米蕾亚:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    柯莱特:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    伊芙琳:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    克拉拉:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    玛德琳:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    塞琳:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    诺拉:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    露西尔:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]},
+    贝亚特丽丝:{avatar:'',images:[{label:'默认',url:''},{label:'亲密',url:''},{label:'NSFW',url:''}]}
+  };
+
+  var PORTRAIT_KEY = 'vespera.portraits.v1';
+  var SPELL_KEY = 'vespera.custom_spells.v1';
+  var portraitSelections = {};
+  var activePortraits = {};
+  var manifestStatus = '';
+  var manifestLoading = false;
+
+  function cloneObj(o){ try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+  activePortraits = cloneObj(PORTRAIT_DATA);
+
+  function loadPortraitSelections(){
+    try { portraitSelections = JSON.parse(window.localStorage.getItem(PORTRAIT_KEY) || '{}') || {}; } catch (e) { portraitSelections = {}; }
+  }
+  loadPortraitSelections();
+
+  function resolveAssetUrl(raw, baseUrl){
+    if (!raw) return '';
+    var s = String(raw).trim();
+    if (!s) return '';
+    if (s.indexOf('http://') === 0 || s.indexOf('https://') === 0 || s.indexOf('data:') === 0 || s.indexOf('//') === 0) return s;
+    if (!baseUrl) return s;
+    var b = String(baseUrl).trim();
+    if (b.charAt(b.length - 1) !== '/') b += '/';
+    if (s.charAt(0) === '/') s = s.slice(1);
+    return b + s;
+  }
+  function applyManifestData(data){
+    if (!data || typeof data !== 'object') return false;
+    var baseUrl = typeof data.baseUrl === 'string' ? data.baseUrl.trim() : '';
+    var rolesMap = (data.roles && typeof data.roles === 'object') ? data.roles : data;
+    var merged = cloneObj(PORTRAIT_DATA);
+    var applied = false;
+    for (var i = 0; i < ROLE_DATA.length; i++){
+      var rk = ROLE_DATA[i].key;
+      var entry = rolesMap[rk];
+      if (!entry || typeof entry !== 'object') continue;
+      applied = true;
+      var av = (typeof entry.avatar === 'string') ? resolveAssetUrl(entry.avatar, baseUrl) : '';
+      var rawImgs = Array.isArray(entry.images) ? entry.images : [];
+      var normImgs = [];
+      for (var j = 0; j < rawImgs.length; j++){
+        var it = rawImgs[j];
+        if (typeof it === 'string'){
+          var u1 = resolveAssetUrl(it, baseUrl);
+          if (u1) normImgs.push({label:'立绘 ' + (j + 1), url:u1});
+        } else if (it && typeof it === 'object'){
+          var u2 = resolveAssetUrl(it.url || it.src || '', baseUrl);
+          var lb2 = String(it.label || it.name || ('立绘 ' + (j + 1))).trim();
+          normImgs.push({label:lb2, url:u2});
+        }
+      }
+      merged[rk] = {
+        avatar: av || (merged[rk] ? merged[rk].avatar : ''),
+        images: normImgs.length ? normImgs : (merged[rk] ? merged[rk].images : [])
+      };
+    }
+    if (applied) activePortraits = merged;
+    return applied;
+  }
+  function loadCachedManifest(){
+    try {
+      var raw = window.localStorage.getItem(MANIFEST_CACHE_KEY);
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      return applyManifestData(parsed);
+    } catch (e) { return false; }
+  }
+  loadCachedManifest();
+
+  var DEFAULT_SD = {
+    '时间':'第一学期・秋雾・第1日 傍晚',
+    '地点':'维斯佩拉学院',
+    '搭档':'未分配',
+    '保密契约':false,
+    'NSFW场景':false,
+    '银铢':60,
+    '学分':{'阶段':'1年级','已修':0,'要求':12,'必修':{'语学':0,'音律':0,'构式':0,'铭刻与药理':0},'额外加分':0,'待补音':0},
+    '单人词长上限':2,
+    '负荷':{'值':0,'状态':'平静'},
+    'user状态':{'体力':'充沛','反噬':''},
+    '在场':{'米蕾亚':false,'柯莱特':false,'伊芙琳':false,'克拉拉':false,'玛德琳':false,'塞琳':false,'诺拉':false,'露西尔':false,'贝亚特丽丝':false},
+    '角色':{},
+    '日程例外':{},
+    '词根':{'Kal':'○','Niv':'○','Ul':'○'},
+    '残词':[],
+    '自创术式':[],
+    '行囊':[],
+    '提示':'',
+    '扩展':{'扶她总开关':false}
+  };
+
+  var selectedWord = null;
+  var preAccent = false;
+  var preElong = false;
+  var queue = [];
+  var intensity = '中';
+  var dualMode = false;
+  var lastSd = DEFAULT_SD;
+  var lastSig = '';
+  var viewSeason = '秋雾';
+  var viewDay = 1;
+  var manualView = false;
+  var syncingFlag = false;
+  var refreshTimer = null;
+  var pollTimer = null;
+  var boundKeys = {};
+  var expandedRoles = {};
+  var mainAbsentOpen = false;
+
+  function byId(id){ return rootEl ? rootEl.querySelector('#' + id) : document.getElementById(id); }
+  function clamp(v, lo, hi, fb){ var n = Number(v); if (!isFinite(n)) return fb; if (n < lo) return lo; if (n > hi) return hi; return n; }
+  function asBool(v){ return v === true || v === 'true'; }
+  function pickStr(d, keys, fb){
+    if (!d || typeof d !== 'object') return fb || '—';
+    for (var i = 0; i < keys.length; i++){
+      var v = d[keys[i]];
+      if (v !== undefined && v !== null){
+        var s = String(v).trim();
+        if (s) return s;
+      }
+    }
+    return fb || '—';
+  }
+
+  function getHosts(){
+    var list = [];
+    function add(w){
+      if (!w) return;
+      for (var i = 0; i < list.length; i++){ if (list[i] === w) return; }
+      list.push(w);
+    }
+    add(window);
+    try { if (window.parent && window.parent !== window) add(window.parent); } catch (e) {}
+    try { if (window.top && window.top !== window) add(window.top); } catch (e) {}
+    return list;
+  }
+  function getModalHost(){
+    var candidates = [];
+    try { if (window.top) candidates.push(window.top); } catch (e) {}
+    try { if (window.parent) candidates.push(window.parent); } catch (e) {}
+    candidates.push(window);
+    for (var i = 0; i < candidates.length; i++){
+      try {
+        if (candidates[i].document && candidates[i].document.body){
+          return {win: candidates[i], doc: candidates[i].document, isExternal: candidates[i] !== window};
+        }
+      } catch (e) {}
+    }
+    return {win: window, doc: document, isExternal: false};
+  }
+  function notifyGalleryViews(){
+    try {
+      var mh = getModalHost();
+      var list = (mh.win && mh.win.__vsGalleryListeners) ? mh.win.__vsGalleryListeners : [];
+      for (var i = 0; i < list.length; i++){ try { list[i](); } catch (e) {} }
+      if (mh.win && typeof mh.win.__vsGalleryRedraw === 'function'){
+        try { mh.win.__vsGalleryRedraw(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  function fetchManifest(forceBust){
+    var url = String(MANIFEST_URL || '').trim();
+    if (!url){
+      manifestStatus = '';
+      return;
+    }
+    if (manifestLoading) return;
+    manifestLoading = true;
+    manifestStatus = '加载清单中…';
+    notifyGalleryViews();
+    var reqUrl = url;
+    if (forceBust){
+      reqUrl += (reqUrl.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    }
+    try {
+      if (typeof fetch !== 'function'){
+        manifestLoading = false;
+        manifestStatus = '环境不支持拉取';
+        notifyGalleryViews();
+        return;
+      }
+      fetch(reqUrl, {cache: forceBust ? 'no-store' : 'default'}).then(function(resp){
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+        return resp.json();
+      }).then(function(json){
+        manifestLoading = false;
+        var ok = applyManifestData(json);
+        if (ok){
+          try { window.localStorage.setItem(MANIFEST_CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+          manifestStatus = '已同步清单' + (json && json.version ? ('・' + String(json.version)) : '');
+          try { renderState(true); } catch (e) {}
+        } else {
+          manifestStatus = '清单无有效角色';
+        }
+        notifyGalleryViews();
+      }).catch(function(){
+        manifestLoading = false;
+        var hadCache = loadCachedManifest();
+        manifestStatus = hadCache ? '拉取失败・用缓存' : '清单拉取失败';
+        notifyGalleryViews();
+      });
+    } catch (e) {
+      manifestLoading = false;
+      manifestStatus = '清单拉取失败';
+      notifyGalleryViews();
+    }
+  }
+  function getTH(){
+    var hosts = getHosts();
+    for (var i = 0; i < hosts.length; i++){
+      try { if (hosts[i].TavernHelper && typeof hosts[i].TavernHelper === 'object') return hosts[i].TavernHelper; } catch (e) {}
+    }
+    return null;
+  }
+  function getMvu(){
+    var hosts = getHosts();
+    for (var i = 0; i < hosts.length; i++){
+      try { if (hosts[i].Mvu && typeof hosts[i].Mvu === 'object') return hosts[i].Mvu; } catch (e) {}
+    }
+    return null;
+  }
+  function getSTContext(){
+    var hosts = getHosts();
+    for (var i = 0; i < hosts.length; i++){
+      try {
+        if (hosts[i].SillyTavern && typeof hosts[i].SillyTavern.getContext === 'function'){
+          var ctx = hosts[i].SillyTavern.getContext();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+  function isDomainSd(obj){
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    return ('时间' in obj || '地点' in obj || '词根' in obj || '学分' in obj || '在场' in obj || '角色' in obj || '负荷' in obj || '银铢' in obj);
+  }
+  function tryParseObj(v){
+    if (typeof v === 'string'){
+      var t = v.trim();
+      if (t.charAt(0) === '{'){ try { return JSON.parse(t); } catch (e) { return null; } }
+      return null;
+    }
+    return (v && typeof v === 'object') ? v : null;
+  }
+  function extractSd(raw){
+    var o = tryParseObj(raw);
+    if (!o) return null;
+    if (o.stat_data){ var sd1 = tryParseObj(o.stat_data); if (isDomainSd(sd1)) return sd1; }
+    if (o.variables){
+      var v1 = tryParseObj(o.variables);
+      if (v1 && v1.stat_data){ var sd2 = tryParseObj(v1.stat_data); if (isDomainSd(sd2)) return sd2; }
+      if (isDomainSd(v1)) return v1;
+    }
+    if (o.data){ var d1 = tryParseObj(o.data); if (d1 && d1.stat_data){ var sd3 = tryParseObj(d1.stat_data); if (isDomainSd(sd3)) return sd3; } }
+    if (isDomainSd(o)) return o;
+    return null;
+  }
+  function getLatestMessageId(th, hosts, ctx){
+    if (th && typeof th.getLastMessageId === 'function'){
+      try { var lid = Number(th.getLastMessageId()); if (!isNaN(lid) && lid >= 0) return lid; } catch (e) {}
+    }
+    for (var i = 0; i < hosts.length; i++){
+      try { if (typeof hosts[i].getLastMessageId === 'function'){ var lid2 = Number(hosts[i].getLastMessageId()); if (!isNaN(lid2) && lid2 >= 0) return lid2; } } catch (e) {}
+    }
+    if (ctx && Array.isArray(ctx.chat) && ctx.chat.length > 0) return ctx.chat.length - 1;
+    for (var j = 0; j < hosts.length; j++){
+      try {
+        var doc = hosts[j].document;
+        if (!doc) continue;
+        var nodes = doc.querySelectorAll('.mes[mesid]');
+        var maxId = -1;
+        for (var k = 0; k < nodes.length; k++){
+          var n = parseInt(nodes[k].getAttribute('mesid'), 10);
+          if (!isNaN(n) && n > maxId) maxId = n;
+        }
+        if (maxId >= 0) return maxId;
+      } catch (e) {}
+    }
+    return null;
+  }
+  function getGetVarsFns(th, hosts){
+    var fns = [];
+    if (th && typeof th.getVariables === 'function') fns.push(function(opt){ return th.getVariables(opt); });
+    for (var i = 0; i < hosts.length; i++){
+      try {
+        if (typeof hosts[i].getVariables === 'function'){
+          (function(fn){ fns.push(function(opt){ return fn(opt); }); })(hosts[i].getVariables);
+        }
+      } catch (e) {}
+    }
+    return fns;
+  }
+  function writeFutaToScope(th, val, scopeOpts){
+    if (!th) return false;
+    try {
+      if (typeof th.updateVariablesWith === 'function'){
+        th.updateVariablesWith(function(vars){
+          if (!vars.stat_data || typeof vars.stat_data !== 'object') vars.stat_data = {};
+          if (!vars.stat_data['扩展'] || typeof vars.stat_data['扩展'] !== 'object') vars.stat_data['扩展'] = {};
+          vars.stat_data['扩展']['扶她总开关'] = !!val;
+          return vars;
+        }, scopeOpts);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      if (typeof th.insertOrAssignVariables === 'function'){
+        th.insertOrAssignVariables({stat_data:{'扩展':{'扶她总开关':!!val}}}, scopeOpts);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function syncPendingFlag(th, val, msgId){
+    if (syncingFlag || !th) return;
+    syncingFlag = true;
+    try {
+      writeFutaToScope(th, val, {type:'chat'});
+      writeFutaToScope(th, val, (msgId !== null && msgId !== undefined) ? {type:'message', message_id:msgId} : {type:'message'});
+      if (typeof th.updateVariablesWith === 'function'){
+        th.updateVariablesWith(function(vars){ vars.vespera_config = {futa:!!val, pendingSync:false}; return vars; }, {type:'chat'});
+      } else if (typeof th.insertOrAssignVariables === 'function'){
+        th.insertOrAssignVariables({vespera_config:{futa:!!val, pendingSync:false}}, {type:'chat'});
+      }
+    } catch (e) {}
+    syncingFlag = false;
+  }
+  function loadLabel(v){
+    if (v >= 19) return '失声过载';
+    if (v >= 15) return '发烫';
+    if (v >= 10) return '吃力';
+    if (v >= 5) return '微紧';
+    return '平静';
+  }
+  function normalizeSd(raw){
+    var base = cloneObj(DEFAULT_SD);
+    if (!raw || typeof raw !== 'object') return base;
+    var out = cloneObj(raw);
+    if (out['时间'] === undefined) out['时间'] = base['时间'];
+    if (out['地点'] === undefined) out['地点'] = base['地点'];
+    if (out['搭档'] === undefined) out['搭档'] = base['搭档'];
+    if (out['保密契约'] === undefined) out['保密契约'] = false;
+    if (out['NSFW场景'] === undefined) out['NSFW场景'] = false;
+    if (out['银铢'] === undefined) out['银铢'] = base['银铢'];
+    if (!out['学分'] || typeof out['学分'] !== 'object') out['学分'] = cloneObj(base['学分']);
+    if (out['学分']['阶段'] === undefined) out['学分']['阶段'] = '1年级';
+    if (out['学分']['要求'] === undefined) out['学分']['要求'] = 12;
+    if (!out['学分']['必修'] || typeof out['学分']['必修'] !== 'object') out['学分']['必修'] = cloneObj(base['学分']['必修']);
+    if (out['学分']['额外加分'] === undefined) out['学分']['额外加分'] = 0;
+    if (out['学分']['待补音'] === undefined) out['学分']['待补音'] = 0;
+    if (out['单人词长上限'] === undefined) out['单人词长上限'] = 2;
+    if (!out['负荷'] || typeof out['负荷'] !== 'object') out['负荷'] = cloneObj(base['负荷']);
+    if (out['负荷']['值'] === undefined) out['负荷']['值'] = 0;
+    if (!out['负荷']['状态']) out['负荷']['状态'] = loadLabel(clamp(out['负荷']['值'], 0, 20, 0));
+    if (!out['user状态'] || typeof out['user状态'] !== 'object') out['user状态'] = cloneObj(base['user状态']);
+    if (!out['user状态']['体力']) out['user状态']['体力'] = '充沛';
+    if (out['user状态']['反噬'] === undefined) out['user状态']['反噬'] = '';
+    if (!out['在场'] || typeof out['在场'] !== 'object') out['在场'] = cloneObj(base['在场']);
+    if (!out['角色'] || typeof out['角色'] !== 'object') out['角色'] = {};
+    if (!out['日程例外'] || typeof out['日程例外'] !== 'object') out['日程例外'] = {};
+    if (!out['词根'] || typeof out['词根'] !== 'object') out['词根'] = cloneObj(base['词根']);
+    if (!Array.isArray(out['残词'])) out['残词'] = [];
+    if (!Array.isArray(out['自创术式'])) out['自创术式'] = [];
+    if (!Array.isArray(out['行囊'])) out['行囊'] = [];
+    if (out['提示'] === undefined) out['提示'] = '';
+    if (!out['扩展'] || typeof out['扩展'] !== 'object') out['扩展'] = {'扶她总开关':false};
+    return out;
+  }
+  function readStatData(){
+    var hosts = getHosts();
+    var th = getTH();
+    var mvu = getMvu();
+    var ctx = getSTContext();
+    var getVarFns = getGetVarsFns(th, hosts);
+    var latestId = getLatestMessageId(th, hosts, ctx);
+    var foundSd = null;
+    var foundMsgId = null;
+    var source = '未连接';
+
+    if (mvu && typeof mvu.getMvuData === 'function' && latestId !== null && latestId >= 0){
+      var stop1 = Math.max(0, latestId - 40);
+      for (var id1 = latestId; id1 >= stop1; id1--){
+        try { var s1 = extractSd(mvu.getMvuData({type:'message', message_id:id1})); if (s1){ foundSd = s1; foundMsgId = id1; source = 'MVU・#' + id1; break; } } catch (e) {}
+      }
+    }
+    if (!foundSd && mvu && typeof mvu.getMvuData === 'function'){
+      try { var s1b = extractSd(mvu.getMvuData({type:'message', message_id:'latest'})); if (s1b){ foundSd = s1b; source = 'MVU・最新'; } } catch (e) {}
+      if (!foundSd){ try { var s1c = extractSd(mvu.getMvuData({type:'message'})); if (s1c){ foundSd = s1c; source = 'MVU・当前'; } } catch (e) {} }
+    }
+    if (!foundSd && getVarFns.length && latestId !== null && latestId >= 0){
+      var stop2 = Math.max(0, latestId - 40);
+      for (var fi = 0; fi < getVarFns.length && !foundSd; fi++){
+        for (var id2 = latestId; id2 >= stop2; id2--){
+          try { var s2 = extractSd(getVarFns[fi]({type:'message', message_id:id2})); if (s2){ foundSd = s2; foundMsgId = id2; source = '楼层・#' + id2; break; } } catch (e) {}
+        }
+      }
+    }
+    if (!foundSd && getVarFns.length){
+      for (var fi2 = 0; fi2 < getVarFns.length && !foundSd; fi2++){
+        try { var s2b = extractSd(getVarFns[fi2]({type:'message', message_id:'latest'})); if (s2b){ foundSd = s2b; source = '楼层・最新'; break; } } catch (e) {}
+        try { var s2c = extractSd(getVarFns[fi2]({type:'message'})); if (s2c){ foundSd = s2c; source = '楼层・当前'; break; } } catch (e) {}
+      }
+    }
+    if (!foundSd && ctx && Array.isArray(ctx.chat) && ctx.chat.length > 0){
+      var stop3 = Math.max(0, ctx.chat.length - 41);
+      for (var ci = ctx.chat.length - 1; ci >= stop3; ci--){
+        var msg = ctx.chat[ci];
+        if (!msg || !Array.isArray(msg.variables)) continue;
+        var sw = (typeof msg.swipe_id === 'number' && msg.swipe_id >= 0) ? msg.swipe_id : 0;
+        var s3 = extractSd(msg.variables[sw]);
+        if (!s3){ for (var sv = msg.variables.length - 1; sv >= 0; sv--){ s3 = extractSd(msg.variables[sv]); if (s3) break; } }
+        if (s3){ foundSd = s3; foundMsgId = ci; source = '记录・#' + ci; break; }
+      }
+    }
+    if (!foundSd && getVarFns.length){
+      for (var fi3 = 0; fi3 < getVarFns.length && !foundSd; fi3++){
+        try { var s4 = extractSd(getVarFns[fi3]({type:'chat'})); if (s4){ foundSd = s4; source = '会话'; break; } } catch (e) {}
+      }
+    }
+    if (!foundSd && ctx && ctx.chatMetadata && ctx.chatMetadata.variables){
+      var s4b = extractSd(ctx.chatMetadata.variables);
+      if (s4b){ foundSd = s4b; source = '会话'; }
+    }
+    if (!foundSd){
+      if (th && typeof th.getAllVariables === 'function'){
+        try { var s5 = extractSd(th.getAllVariables()); if (s5){ foundSd = s5; source = '全局'; } } catch (e) {}
+      }
+      for (var hi = 0; hi < hosts.length && !foundSd; hi++){
+        try { if (typeof hosts[hi].getAllVariables === 'function'){ var s5b = extractSd(hosts[hi].getAllVariables()); if (s5b){ foundSd = s5b; source = '全局'; } } } catch (e) {}
+      }
+    }
+
+    var live = !!foundSd;
+    var sd = normalizeSd(live ? cloneObj(foundSd) : cloneObj(DEFAULT_SD));
+    var cfg = null;
+    if (getVarFns.length){ try { var cv = getVarFns[0]({type:'chat'}); if (cv && cv.vespera_config) cfg = cv.vespera_config; } catch (e) {} }
+    if (!cfg && ctx && ctx.chatMetadata && ctx.chatMetadata.variables && ctx.chatMetadata.variables.vespera_config){ cfg = ctx.chatMetadata.variables.vespera_config; }
+    if (cfg && typeof cfg === 'object' && typeof cfg.futa === 'boolean'){
+      if (cfg.pendingSync === true){
+        sd['扩展']['扶她总开关'] = cfg.futa;
+        syncPendingFlag(th, cfg.futa, foundMsgId !== null ? foundMsgId : latestId);
+      } else if (!live || foundSd['扩展'] === undefined || foundSd['扩展']['扶她总开关'] === undefined){
+        sd['扩展']['扶她总开关'] = cfg.futa;
+      }
+    }
+    return {sd:sd, live:live, source:source, msgId:(foundMsgId !== null ? foundMsgId : latestId)};
+  }
+  function buildSig(res){
+    try { return (res.live ? '1|' : '0|') + res.source + '|' + JSON.stringify(res.sd); } catch (e) { return String(Date.now()); }
+  }
+  function loadLocalSpells(){
+    try { var arr = JSON.parse(window.localStorage.getItem(SPELL_KEY) || '[]'); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+  }
+  function saveLocalSpells(arr){
+    try { window.localStorage.setItem(SPELL_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function getSavedSpells(sd){
+    if (sd && Array.isArray(sd['自创术式']) && sd['自创术式'].length) return sd['自创术式'].filter(function(x){ return x && typeof x === 'object'; });
+    return loadLocalSpells();
+  }
+  function persistSavedSpells(arr){
+    saveLocalSpells(arr);
+    var th = getTH();
+    var ok = false;
+    var latestId = getLatestMessageId(th, getHosts(), getSTContext());
+    if (th && typeof th.updateVariablesWith === 'function'){
+      var scopes = [{type:'chat'}];
+      if (latestId !== null && latestId >= 0) scopes.push({type:'message', message_id:latestId});
+      else scopes.push({type:'message'});
+      for (var i = 0; i < scopes.length; i++){
+        try {
+          th.updateVariablesWith(function(vars){
+            if (!vars.stat_data || typeof vars.stat_data !== 'object') vars.stat_data = {};
+            vars.stat_data['自创术式'] = cloneObj(arr);
+            return vars;
+          }, scopes[i]);
+          ok = true;
+        } catch (e) {}
+      }
+    }
+    return ok;
+  }
+  function toast(msg){
+    var el = byId('vs-toast');
+    if (!el) return;
+    el.textContent = msg;
+    setTimeout(function(){ if (el.textContent === msg) el.textContent = ''; }, 2400);
+  }
+  function copyFallback(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return false; });
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve(ok);
+  }
+  function sendToInput(txt, okMsg){
+    if (!txt){ toast('请先选择内容'); return; }
+    var filled = false;
+    var hosts = getHosts();
+    for (var i = 0; i < hosts.length && !filled; i++){
+      try {
+        var doc = hosts[i].document;
+        if (!doc) continue;
+        var ta = doc.getElementById('send_textarea');
+        if (ta){
+          ta.value = ta.value ? (ta.value + String.fromCharCode(10) + txt) : txt;
+          ta.dispatchEvent(new Event('input', {bubbles:true}));
+          ta.dispatchEvent(new Event('change', {bubbles:true}));
+          ta.focus();
+          if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(ta.value.length, ta.value.length);
+          filled = true;
+        }
+      } catch (e) {}
+    }
+    if (filled) toast(okMsg || '已填入');
+    else copyFallback(txt).then(function(ok){ toast(ok ? '已复制' : '复制失败'); });
+  }
+
+  function parseTimeInfo(timeText){
+    var s = String(timeText || '');
+    var season = '秋雾';
+    if (s.indexOf('霜休') >= 0) season = '霜休';
+    else if (s.indexOf('清光') >= 0) season = '清光';
+    else if (s.indexOf('融雾') >= 0) season = '融雾';
+    var day = 1;
+    var pos = 0;
+    while (pos < s.length){
+      var i1 = s.indexOf('第', pos);
+      if (i1 < 0) break;
+      var i2 = s.indexOf('日', i1 + 1);
+      if (i2 > i1){
+        var mid = s.slice(i1 + 1, i2).trim();
+        var ok = mid.length > 0;
+        for (var k = 0; k < mid.length; k++){ var ch = mid.charCodeAt(k); if (ch < 48 || ch > 57) ok = false; }
+        if (ok){ day = Math.max(1, parseInt(mid, 10)); break; }
+      }
+      pos = i1 + 1;
+    }
+    var maxD = SEASONS[season].days;
+    if (day > maxD) day = ((day - 1) % maxD) + 1;
+    var slot = '';
+    if (s.indexOf('清晨') >= 0) slot = '清晨';
+    else if (s.indexOf('上午') >= 0) slot = '上午';
+    else if (s.indexOf('午后') >= 0 || s.indexOf('下午') >= 0) slot = '下午';
+    else if (s.indexOf('傍晚') >= 0) slot = '傍晚';
+    else if (s.indexOf('入夜') >= 0 || s.indexOf('夜晚') >= 0 || s.indexOf('深夜') >= 0) slot = '夜晚';
+    return {season:season, day:day, cycle:((day - 1) % 7) + 1, slot:slot};
+  }
+  function getDayException(sd, day){
+    var ex = (sd && sd['日程例外'] && typeof sd['日程例外'] === 'object') ? sd['日程例外'] : {};
+    var v = ex['第' + day + '日'];
+    if (v === undefined) v = ex[String(day)];
+    return String(v || '').trim();
+  }
+  function extractFragToken(raw){
+    var s = String(raw || '').trim();
+    var p1 = s.indexOf('（');
+    var p2 = s.indexOf('(');
+    var cut = (p1 >= 0 && p2 >= 0) ? Math.min(p1, p2) : Math.max(p1, p2);
+    return (cut > 0 ? s.slice(0, cut) : s).trim() || s;
+  }
+  function formatSlotToken(item){
+    if (item.isFrag) return '[残音:' + item.w + ']';
+    return item.w + (item.accent ? '[重]' : '') + (item.elong ? '[延]' : '');
+  }
+  function parseFormulaStr(str){
+    var out = [];
+    var parts = String(str || '').trim().split(' ');
+    for (var i = 0; i < parts.length; i++){
+      var t = parts[i].trim();
+      if (!t) continue;
+      if (t.indexOf('[残音:') === 0 && t.charAt(t.length - 1) === ']'){
+        out.push({w:t.slice(4, t.length - 1), isFrag:true, accent:false, elong:false});
+        continue;
+      }
+      var acc = false; var elo = false; var changed = true;
+      while (changed){
+        changed = false;
+        if (t.length > 3 && t.slice(-3) === '[重]'){ acc = true; t = t.slice(0, -3); changed = true; }
+        else if (t.length > 3 && t.slice(-3) === '[延]'){ elo = true; t = t.slice(0, -3); changed = true; }
+        else if (t.length > 4 && (t.slice(-4) === '[重延]' || t.slice(-4) === '[延重]')){ acc = true; elo = true; t = t.slice(0, -4); changed = true; }
+      }
+      if (t) out.push({w:t, isFrag:false, accent:acc, elong:elo});
+    }
+    return out;
+  }
+
+  function getPortraitData(k){ return activePortraits[k] || PORTRAIT_DATA[k] || {avatar:'',images:[]}; }
+  function getPortraitImages(k){ return getPortraitData(k).images || []; }
+  function getSelectedPortraitLabel(k){
+    loadPortraitSelections();
+    var imgs = getPortraitImages(k);
+    var labels = imgs.map(function(i){ return i.label; });
+    return labels.indexOf(portraitSelections[k]) >= 0 ? portraitSelections[k] : (labels[0] || '默认');
+  }
+  function getSelectedPortraitUrl(k){
+    var imgs = getPortraitImages(k);
+    var target = getSelectedPortraitLabel(k);
+    for (var i = 0; i < imgs.length; i++){ if (imgs[i].label === target) return imgs[i].url || ''; }
+    return imgs.length ? (imgs[0].url || '') : '';
+  }
+  function setSelectedPortraitLabel(k, lbl){
+    loadPortraitSelections();
+    portraitSelections[k] = lbl;
+    try { window.localStorage.setItem(PORTRAIT_KEY, JSON.stringify(portraitSelections)); } catch (e) {}
+  }
+  function getRoleName(k){
+    for (var i = 0; i < ROLE_DATA.length; i++){ if (ROLE_DATA[i].key === k) return ROLE_DATA[i].name; }
+    return k;
+  }
+  function getRoleTag(k){
+    for (var i = 0; i < ROLE_DATA.length; i++){ if (ROLE_DATA[i].key === k) return ROLE_DATA[i].tag; }
+    return '';
+  }
+
+  var MODAL_CSS = [
+    '#vs-gg-mask{display:none;position:fixed;inset:0;z-index:99999;background:rgba(16,11,8,0.82);backdrop-filter:blur(4px);padding:14px;overflow:auto;align-items:center;justify-content:center;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#241b14}',
+    '#vs-gg-mask.show{display:flex}',
+    '.vs-gg-dialog{position:relative;width:min(94vw,760px);max-height:94vh;display:flex;flex-direction:column;gap:9px;padding:13px 15px 14px;border:1.5px solid #8a6e48;border-radius:8px;background:repeating-linear-gradient(45deg,rgba(48,34,20,0.018) 0,rgba(48,34,20,0.018) 2px,transparent 2px,transparent 6px),linear-gradient(164deg,#cdc0a8 0%,#beb096 100%);box-shadow:0 18px 54px rgba(0,0,0,0.62),inset 0 0 0 2px rgba(242,232,210,0.22);overflow:hidden}',
+    '.vs-gg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(84,64,40,0.34);padding-bottom:7px;flex-wrap:wrap}',
+    '.vs-gg-title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}',
+    '.vs-gg-title{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;font-size:16px;font-weight:700;color:#261b12;letter-spacing:0.6px}',
+    '.vs-gg-sub{font-size:11.5px;color:#544434}',
+    '.vs-gg-status{font-size:10.5px;color:#4a5a42;padding:1px 6px;border-radius:2px;background:rgba(54,88,64,0.12);border:1px solid rgba(54,88,64,0.28)}',
+    '.vs-gg-head-btns{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}',
+    '.vs-gg-roles{display:flex;gap:5px;flex-wrap:wrap;padding:2px 0}',
+    '.vs-gg-role-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:3px;border:1px solid rgba(84,64,40,0.4);background:rgba(218,207,188,0.58);color:#3b2d20;font-size:11.5px;cursor:pointer;transition:background 0.14s,border-color 0.14s}',
+    '.vs-gg-role-btn:hover{background:#d4c7b0;border-color:#5a4122}',
+    '.vs-gg-role-btn.active{background:#433222;border-color:#2c2015;color:#ede3d0;font-weight:600}',
+    '.vs-gg-pdot{width:6px;height:6px;border-radius:50%;background:#366346;flex:none}',
+    '.vs-gg-role-btn.active .vs-gg-pdot{background:#89c49d}',
+    '.vs-gg-stage-wrap{position:relative;flex:1;min-height:260px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(84,64,40,0.42);border-radius:5px;background:radial-gradient(circle at 50% 42%,rgba(52,38,24,0.16),rgba(24,18,12,0.28));overflow:hidden}',
+    '.vs-gg-stage{width:100%;height:100%;min-height:260px;max-height:58vh;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px}',
+    '.vs-gg-stage.zoomed{display:block;text-align:center}',
+    '.vs-gg-stage img{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;object-fit:contain;border-radius:3px;box-shadow:0 6px 24px rgba(12,8,5,0.4);cursor:zoom-in;transition:opacity 0.15s}',
+    '.vs-gg-stage.zoomed img{display:inline-block;max-width:none;max-height:none;width:auto;height:auto;min-width:96%;cursor:zoom-out}',
+    '.vs-gg-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:52px;border:1px solid rgba(226,208,176,0.42);border-radius:4px;background:rgba(32,23,15,0.52);color:#f0e5cf;font-size:20px;line-height:1;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}',
+    '.vs-gg-nav:hover{background:rgba(48,35,23,0.82)}',
+    '.vs-gg-nav.prev{left:8px}',
+    '.vs-gg-nav.next{right:8px}',
+    '.vs-gg-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:38px 16px;color:#4a3b2c;text-align:center}',
+    '.vs-gg-empty-mono{font-family:Georgia,"Songti SC",serif;font-size:56px;font-weight:700;color:rgba(52,38,24,0.28);line-height:1}',
+    '.vs-gg-meta-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#332517;flex-wrap:wrap}',
+    '.vs-gg-cur-badge{padding:1px 6px;border-radius:2px;background:#3a5743;color:#e6e2d6;font-size:10.5px;font-weight:600}',
+    '.vs-gg-thumbs{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(104,78,40,0.55) rgba(44,32,20,0.12)}',
+    '.vs-gg-thumbs::-webkit-scrollbar{height:6px}',
+    '.vs-gg-thumbs::-webkit-scrollbar-track{background:rgba(44,32,20,0.12);border-radius:3px}',
+    '.vs-gg-thumbs::-webkit-scrollbar-thumb{background:rgba(104,78,40,0.55);border-radius:3px}',
+    '.vs-gg-thumb{flex:0 0 auto;width:58px;aspect-ratio:832 / 1216;padding:0;border:1.5px solid rgba(84,64,40,0.44);border-radius:3px;background:rgba(44,32,20,0.14);overflow:hidden;cursor:pointer;position:relative}',
+    '.vs-gg-thumb.active{border-color:#6e2d31;box-shadow:0 0 0 1.5px #6e2d31}',
+    '.vs-gg-thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}',
+    '.vs-gg-thumb-lbl{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:10px;color:#3f3123;padding:2px;text-align:center;overflow:hidden}',
+    '.vs-gg-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}',
+    '.vs-gg-btn{padding:5px 12px;border-radius:3px;border:1px solid #725a3c;background:#c5b69e;color:#281d14;font-size:12px;cursor:pointer;font-family:inherit}',
+    '.vs-gg-btn:hover:not(:disabled){background:#d4c8b3;border-color:#4f3a21}',
+    '.vs-gg-btn:disabled{opacity:0.45;cursor:not-allowed}',
+    '.vs-gg-btn.primary{background:#433222;border-color:#2c2015;color:#ede3d0;font-weight:600}',
+    '.vs-gg-btn.primary:hover:not(:disabled){background:#56402b}',
+    '.vs-gg-btn.ghost{background:transparent;border-color:rgba(84,64,40,0.38);color:#463729}',
+    '.vs-gg-btn.ghost:hover:not(:disabled){background:rgba(52,38,24,0.1);color:#211710}',
+    '.vs-gg-btn.mini{padding:3px 9px;font-size:11.5px}',
+    '@media (max-width:560px){#vs-gg-mask{padding:8px}.vs-gg-dialog{width:98vw;padding:10px 10px 12px;max-height:96vh}.vs-gg-stage{max-height:50vh}.vs-gg-stage img{max-height:48vh}.vs-gg-nav{width:28px;height:44px;font-size:18px}.vs-gg-thumb{width:50px}}'
+  ].join('');
+
+  function ensureGlobalGallery(host){
+    var doc = host.doc;
+    var win = host.win;
+    var st = doc.getElementById('vs-global-gallery-style');
+    if (!st){
+      st = doc.createElement('style');
+      st.id = 'vs-global-gallery-style';
+      doc.head.appendChild(st);
+    }
+    st.textContent = MODAL_CSS;
+    var mask = doc.getElementById('vs-gg-mask');
+    if (!mask){
+      mask = doc.createElement('div');
+      mask.id = 'vs-gg-mask';
+      mask.setAttribute('role', 'dialog');
+      mask.setAttribute('aria-modal', 'true');
+      mask.setAttribute('aria-label', '立绘图库');
+      mask.innerHTML = [
+        '<div class="vs-gg-dialog">',
+        '<div class="vs-gg-head">',
+        '<div class="vs-gg-title-wrap"><span class="vs-gg-title" id="vs-gg-title">立绘图库</span><span class="vs-gg-sub" id="vs-gg-sub"></span><span class="vs-gg-status" id="vs-gg-status" style="display:none"></span></div>',
+        '<div class="vs-gg-head-btns">',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-reload" style="display:none">重载清单</button>',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-zoom">放大细节</button>',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-close">关闭</button>',
+        '</div></div>',
+        '<div class="vs-gg-roles" id="vs-gg-roles"></div>',
+        '<div class="vs-gg-stage-wrap">',
+        '<button type="button" class="vs-gg-nav prev" id="vs-gg-prev-ov" aria-label="上一张">‹</button>',
+        '<div class="vs-gg-stage" id="vs-gg-stage"></div>',
+        '<button type="button" class="vs-gg-nav next" id="vs-gg-next-ov" aria-label="下一张">›</button>',
+        '</div>',
+        '<div class="vs-gg-meta-row" id="vs-gg-meta"></div>',
+        '<div class="vs-gg-thumbs" id="vs-gg-thumbs"></div>',
+        '<div class="vs-gg-actions">',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-prev">上一张</button>',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-next">下一张</button>',
+        '<button type="button" class="vs-gg-btn primary mini" id="vs-gg-use">设为展示</button>',
+        '<button type="button" class="vs-gg-btn mini" id="vs-gg-rand-img">随机换图</button>',
+        '<button type="button" class="vs-gg-btn ghost mini" id="vs-gg-rand-role">随机角色</button>',
+        '</div></div>'
+      ].join('');
+      doc.body.appendChild(mask);
+    }
+    if (!win.__vsGalleryListeners) win.__vsGalleryListeners = [];
+    return {doc: doc, win: win, mask: mask, isExternal: host.isExternal};
+  }
+  function closeGlobalGallery(){
+    try {
+      var host = getModalHost();
+      var mask = host.doc.getElementById('vs-gg-mask');
+      if (mask) mask.classList.remove('show');
+    } catch (e) {}
+    if (rootEl) rootEl.classList.remove('gallery-open');
+  }
+  function openGlobalGallery(startRoleKey){
+    var g = ensureGlobalGallery(getModalHost());
+    var doc = g.doc; var win = g.win; var mask = g.mask;
+    var sd = lastSd || DEFAULT_SD;
+    var presentMap = sd['在场'] || {};
+    var activeKey = startRoleKey || '';
+    if (!activeKey){
+      for (var pi = 0; pi < ROLE_DATA.length; pi++){ if (asBool(presentMap[ROLE_DATA[pi].key])){ activeKey = ROLE_DATA[pi].key; break; } }
+    }
+    if (!activeKey) activeKey = ROLE_DATA[0].key;
+    var state = { roleKey: activeKey, index: 0, zoomed: false };
+    var initImgs = getPortraitImages(activeKey);
+    var initSel = getSelectedPortraitLabel(activeKey);
+    for (var ii = 0; ii < initImgs.length; ii++){ if (initImgs[ii].label === initSel){ state.index = ii; break; } }
+    win.__vsGalleryState = state;
+    win.__vsReloadManifest = function(){ fetchManifest(true); };
+
+    function gById(id){ return mask.querySelector('#' + id); }
+    function notifyAll(){
+      var list = win.__vsGalleryListeners || [];
+      for (var i = 0; i < list.length; i++){ try { list[i](); } catch (e) {} }
+    }
+    function draw(){
+      var s = win.__vsGalleryState;
+      var imgs = getPortraitImages(s.roleKey);
+      if (s.index < 0) s.index = 0;
+      if (imgs.length && s.index >= imgs.length) s.index = imgs.length - 1;
+      var cur = imgs[s.index] || {label:'默认',url:''};
+      var selLbl = getSelectedPortraitLabel(s.roleKey);
+
+      gById('vs-gg-title').textContent = getRoleName(s.roleKey);
+      gById('vs-gg-sub').textContent = getRoleTag(s.roleKey) + (asBool(presentMap[s.roleKey]) ? '・在场' : '・不在场');
+      var stEl = gById('vs-gg-status');
+      if (stEl){
+        if (manifestStatus){ stEl.style.display = 'inline-block'; stEl.textContent = manifestStatus; }
+        else { stEl.style.display = 'none'; }
+      }
+      var rlBtn = gById('vs-gg-reload');
+      if (rlBtn){
+        rlBtn.style.display = String(MANIFEST_URL || '').trim() ? 'inline-block' : 'none';
+        rlBtn.disabled = !!manifestLoading;
+      }
+      gById('vs-gg-zoom').textContent = s.zoomed ? '适应窗口' : '放大细节';
+
+      var rWrap = gById('vs-gg-roles'); rWrap.innerHTML = '';
+      for (var ri = 0; ri < ROLE_DATA.length; ri++){
+        (function(r){
+          var rb = doc.createElement('button'); rb.type = 'button';
+          rb.className = 'vs-gg-role-btn' + (r.key === s.roleKey ? ' active' : '');
+          if (asBool(presentMap[r.key])){ var pd = doc.createElement('span'); pd.className = 'vs-gg-pdot'; rb.appendChild(pd); }
+          rb.appendChild(doc.createTextNode(r.key));
+          rb.onclick = function(){
+            s.roleKey = r.key; s.zoomed = false;
+            var nextImgs = getPortraitImages(r.key);
+            var nextLbl = getSelectedPortraitLabel(r.key);
+            s.index = 0;
+            for (var k = 0; k < nextImgs.length; k++){ if (nextImgs[k].label === nextLbl){ s.index = k; break; } }
+            draw();
+          };
+          rWrap.appendChild(rb);
+        })(ROLE_DATA[ri]);
+      }
+
+      var stage = gById('vs-gg-stage'); stage.innerHTML = '';
+      stage.className = 'vs-gg-stage' + (s.zoomed ? ' zoomed' : '');
+      if (cur.url){
+        var im = doc.createElement('img');
+        im.src = cur.url; im.alt = getRoleName(s.roleKey) + ' ' + cur.label;
+        im.referrerPolicy = 'no-referrer';
+        im.onclick = function(){ s.zoomed = !s.zoomed; draw(); };
+        im.onerror = function(){ stage.innerHTML = '<div class="vs-gg-empty"><div class="vs-gg-empty-mono">' + s.roleKey.charAt(0) + '</div><div>图片加载失败</div></div>'; };
+        stage.appendChild(im);
+      } else {
+        var emp = doc.createElement('div'); emp.className = 'vs-gg-empty';
+        emp.innerHTML = '<div class="vs-gg-empty-mono">' + s.roleKey.charAt(0) + '</div><div>' + getRoleName(s.roleKey) + '・' + cur.label + '（暂无立绘）</div>';
+        stage.appendChild(emp);
+      }
+      gById('vs-gg-zoom').disabled = !cur.url;
+
+      var meta = gById('vs-gg-meta'); meta.innerHTML = '';
+      var ml = doc.createElement('span'); ml.textContent = cur.label + '（' + (imgs.length ? (s.index + 1) : 0) + '/' + imgs.length + '）';
+      meta.appendChild(ml);
+      if (cur.label === selLbl){
+        var cb = doc.createElement('span'); cb.className = 'vs-gg-cur-badge'; cb.textContent = '当前展示';
+        meta.appendChild(cb);
+      }
+
+      var thumbs = gById('vs-gg-thumbs'); thumbs.innerHTML = '';
+      var activeThumb = null;
+      for (var ti = 0; ti < imgs.length; ti++){
+        (function(item, idx){
+          var tb = doc.createElement('button'); tb.type = 'button';
+          tb.className = 'vs-gg-thumb' + (idx === s.index ? ' active' : '');
+          tb.title = item.label;
+          if (item.url){
+            var tim = doc.createElement('img'); tim.src = item.url; tim.alt = item.label; tim.loading = 'lazy'; tim.referrerPolicy = 'no-referrer';
+            tb.appendChild(tim);
+          } else {
+            var sp = doc.createElement('span'); sp.className = 'vs-gg-thumb-lbl'; sp.textContent = item.label;
+            tb.appendChild(sp);
+          }
+          tb.onclick = function(){ s.index = idx; s.zoomed = false; draw(); };
+          if (idx === s.index) activeThumb = tb;
+          thumbs.appendChild(tb);
+        })(imgs[ti], ti);
+      }
+      if (activeThumb && typeof activeThumb.scrollIntoView === 'function'){
+        try { activeThumb.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); } catch (e) { try { activeThumb.scrollIntoView(); } catch (e2) {} }
+      }
+
+      var useBtn = gById('vs-gg-use');
+      useBtn.textContent = (cur.label === selLbl) ? '已设为展示' : '设为展示';
+      useBtn.disabled = !imgs.length;
+      var hasMulti = imgs.length > 1;
+      gById('vs-gg-prev').disabled = !hasMulti;
+      gById('vs-gg-next').disabled = !hasMulti;
+      gById('vs-gg-prev-ov').style.display = hasMulti ? 'flex' : 'none';
+      gById('vs-gg-next-ov').style.display = hasMulti ? 'flex' : 'none';
+      gById('vs-gg-rand-img').disabled = !hasMulti;
+    }
+    win.__vsGalleryRedraw = draw;
+
+    function stepImg(dir){
+      var s = win.__vsGalleryState;
+      var imgs = getPortraitImages(s.roleKey);
+      if (imgs.length < 2) return;
+      s.index = (s.index + dir + imgs.length) % imgs.length;
+      s.zoomed = false;
+      draw();
+    }
+    gById('vs-gg-close').onclick = closeGlobalGallery;
+    var reloadBtn = gById('vs-gg-reload');
+    if (reloadBtn) reloadBtn.onclick = function(){ if (typeof win.__vsReloadManifest === 'function') win.__vsReloadManifest(); };
+    mask.onclick = function(e){ if (e.target === mask) closeGlobalGallery(); };
+    gById('vs-gg-zoom').onclick = function(){ win.__vsGalleryState.zoomed = !win.__vsGalleryState.zoomed; draw(); };
+    gById('vs-gg-prev').onclick = function(){ stepImg(-1); };
+    gById('vs-gg-next').onclick = function(){ stepImg(1); };
+    gById('vs-gg-prev-ov').onclick = function(){ stepImg(-1); };
+    gById('vs-gg-next-ov').onclick = function(){ stepImg(1); };
+    gById('vs-gg-use').onclick = function(){
+      var s = win.__vsGalleryState;
+      var imgs = getPortraitImages(s.roleKey);
+      if (!imgs[s.index]) return;
+      setSelectedPortraitLabel(s.roleKey, imgs[s.index].label);
+      notifyAll();
+      draw();
+    };
+    gById('vs-gg-rand-img').onclick = function(){
+      var s = win.__vsGalleryState;
+      var imgs = getPortraitImages(s.roleKey);
+      if (imgs.length < 2) return;
+      var n = s.index;
+      while (n === s.index) n = Math.floor(Math.random() * imgs.length);
+      s.index = n; s.zoomed = false;
+      setSelectedPortraitLabel(s.roleKey, imgs[s.index].label);
+      notifyAll();
+      draw();
+    };
+    gById('vs-gg-rand-role').onclick = function(){
+      var s = win.__vsGalleryState;
+      var idx = 0;
+      for (var i = 0; i < ROLE_DATA.length; i++){ if (ROLE_DATA[i].key === s.roleKey){ idx = i; break; } }
+      var n = idx;
+      while (n === idx) n = Math.floor(Math.random() * ROLE_DATA.length);
+      s.roleKey = ROLE_DATA[n].key;
+      s.zoomed = false;
+      var imgs = getPortraitImages(s.roleKey);
+      if (imgs.length){ s.index = Math.floor(Math.random() * imgs.length); } else { s.index = 0; }
+      draw();
+    };
+    if (!win.__vsGalleryKeyBound){
+      doc.addEventListener('keydown', function(e){
+        var m = doc.getElementById('vs-gg-mask');
+        if (!m || !m.classList.contains('show')) return;
+        if (e.key === 'Escape' || e.key === 'Esc') closeGlobalGallery();
+        else if (e.key === 'ArrowLeft'){ var b1 = m.querySelector('#vs-gg-prev'); if (b1 && !b1.disabled) b1.click(); }
+        else if (e.key === 'ArrowRight'){ var b2 = m.querySelector('#vs-gg-next'); if (b2 && !b2.disabled) b2.click(); }
+      });
+      win.__vsGalleryKeyBound = true;
+    }
+
+    if (!g.isExternal && rootEl) rootEl.classList.add('gallery-open');
+    mask.classList.add('show');
+    draw();
+  }
+
+  function renderStatusPanel(sd){
+    var cap = Math.round(clamp(sd['单人词长上限'], 1, 4, 2));
+    byId('vs-cap-txt').textContent = cap + ' 词';
+    var silver = Math.max(0, Math.round(clamp(sd['银铢'], 0, 99999, 60)));
+    byId('vs-silver-txt').textContent = silver + ' 银';
+    var u = sd['user状态'] || {};
+    var stam = String(u['体力'] || '充沛').trim() || '充沛';
+    var stamEl = byId('vs-stamina-txt');
+    stamEl.textContent = stam;
+    stamEl.className = 'vs-stamina-pill ' + (stam === '充沛' ? 'vs-stamina-ok' : (stam === '略倦' ? 'vs-stamina-mid' : 'vs-stamina-low'));
+    var reflux = String(u['反噬'] || '').trim() || '无';
+    byId('vs-reflux-txt').textContent = reflux;
+    byId('vs-reflux-txt').style.color = reflux === '无' ? '#264230' : '#5e1d20';
+
+    var ld = sd['负荷'] || {};
+    var lv = Math.round(clamp(ld['值'], 0, 20, 0));
+    var lState = String(ld['状态'] || loadLabel(lv));
+    byId('vs-load-txt').textContent = lv + ' / 20・' + lState;
+    var lBar = byId('vs-load-bar');
+    lBar.style.width = (lv / 20 * 100) + '%';
+    lBar.className = 'vs-ruler-fill ' + (lv >= 15 ? 'vs-fill-hi' : (lv >= 10 ? 'vs-fill-mid' : 'vs-fill-safe'));
+
+    var cred = sd['学分'] || {};
+    var stage = String(cred['阶段'] || '1年级');
+    var reqObj = cred['必修'] || {};
+    var subjs = [
+      {k:'语学',v:clamp(reqObj['语学'], 0, 4, 0)},
+      {k:'音律',v:clamp(reqObj['音律'], 0, 4, 0)},
+      {k:'构式',v:clamp(reqObj['构式'], 0, 4, 0)},
+      {k:'铭刻',v:clamp(reqObj['铭刻与药理'], 0, 4, 0)}
+    ];
+    var extra = clamp(cred['额外加分'], 0, 99, 0);
+    var debt = Math.max(0, Math.round(clamp(cred['待补音'], 0, 99, 0)));
+    var sumReq = subjs[0].v + subjs[1].v + subjs[2].v + subjs[3].v + extra;
+    var cDone = cred['已修'] !== undefined ? clamp(cred['已修'], 0, 999, sumReq) : sumReq;
+    var cReq = cred['要求'] !== undefined ? Number(cred['要求']) : 12;
+    if (isNaN(cReq) || cReq < 0) cReq = 12;
+    byId('vs-stage-txt').textContent = stage;
+    byId('vs-credit-txt').textContent = cReq === 0 ? (cDone + ' 分') : (cDone + ' / ' + cReq);
+    byId('vs-credit-bar').style.width = (cReq === 0 ? 100 : Math.min(100, cDone / Math.max(1, cReq) * 100)) + '%';
+    byId('vs-credit-meta').textContent = '额外 +' + extra + (debt > 0 ? ('・待补音 ' + debt) : '');
+    var sGrid = byId('vs-subj-grid'); sGrid.innerHTML = '';
+    for (var i = 0; i < subjs.length; i++){
+      var box = document.createElement('div'); box.className = 'vs-subj';
+      var top = document.createElement('div'); top.className = 'vs-subj-top';
+      var nm = document.createElement('span'); nm.textContent = subjs[i].k;
+      var vl = document.createElement('strong'); vl.textContent = subjs[i].v + '/4';
+      top.appendChild(nm); top.appendChild(vl);
+      var bar = document.createElement('div'); bar.className = 'vs-mini-bar';
+      var fill = document.createElement('div'); fill.className = 'vs-mini-fill'; fill.style.width = (subjs[i].v / 4 * 100) + '%';
+      bar.appendChild(fill); box.appendChild(top); box.appendChild(bar); sGrid.appendChild(box);
+    }
+
+    var bag = Array.isArray(sd['行囊']) ? sd['行囊'].filter(Boolean) : [];
+    byId('vs-bag-count').textContent = bag.length ? (bag.length + ' 种') : '';
+    var bList = byId('vs-bag-list'); bList.innerHTML = '';
+    if (!bag.length){
+      var emp = document.createElement('div'); emp.className = 'vs-empty'; emp.textContent = '暂无器物'; bList.appendChild(emp);
+    } else {
+      for (var bi = 0; bi < bag.length; bi++){
+        (function(it){
+          var name = typeof it === 'string' ? it : String(it['名称'] || '物件');
+          var qty = typeof it === 'string' ? 1 : clamp(it['数量'], 0, 999, 1);
+          var desc = typeof it === 'string' ? '' : String(it['说明'] || '');
+          var row = document.createElement('div'); row.className = 'vs-bag-row';
+          var info = document.createElement('div'); info.className = 'vs-bag-info';
+          var nm = document.createElement('div'); nm.className = 'vs-bag-name'; nm.textContent = name + (qty > 1 ? (' ×' + qty) : '');
+          info.appendChild(nm);
+          if (desc){ var ds = document.createElement('div'); ds.className = 'vs-bag-desc'; ds.textContent = desc; info.appendChild(ds); }
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'vs-btn mini'; btn.textContent = '取用';
+          btn.onclick = function(){ sendToInput('【取用器物】取出「' + name + '」', '已填入'); };
+          row.appendChild(info); row.appendChild(btn); bList.appendChild(row);
+        })(bag[bi]);
+      }
+    }
+
+    var foot = byId('vs-foot'); foot.innerHTML = '';
+    var hasFoot = false;
+    var frags = Array.isArray(sd['残词']) ? sd['残词'].filter(Boolean) : [];
+    if (frags.length){ var f1 = document.createElement('div'); f1.textContent = '残词：' + frags.join('；'); foot.appendChild(f1); hasFoot = true; }
+    if (sd['提示']){ var f2 = document.createElement('div'); f2.textContent = String(sd['提示']); foot.appendChild(f2); hasFoot = true; }
+    foot.style.display = hasFoot ? 'flex' : 'none';
+  }
+
+  function appendRoleField(parent, lbl, val, kind){
+    var f = document.createElement('div');
+    f.className = 'vs-role-field' + (kind ? (' ' + kind) : '');
+    var l = document.createElement('span'); l.className = 'vs-role-field-label'; l.textContent = lbl;
+    var v = document.createElement('span'); v.className = 'vs-role-field-value'; v.textContent = val;
+    f.appendChild(l); f.appendChild(v); parent.appendChild(f);
+  }
+  function buildRoleCard(role, d, isPresent, isPartner, nsfwOn, futaOn, autoOpen){
+    var expKey = (isPresent ? 'p_' : 'a_') + role.key;
+    if (expandedRoles[expKey] === undefined) expandedRoles[expKey] = !!autoOpen;
+    var isOpen = !!expandedRoles[expKey];
+    var aff = Math.round(clamp(d['好感度'], 0, 100, 0));
+    var card = document.createElement('div');
+    card.className = 'vs-role-card ' + (isPresent ? 'is-present' : 'is-absent') + (isPartner ? ' partner' : '') + (isOpen ? ' is-open' : '');
+
+    var head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'vs-role-head';
+    head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+    var avBtn = document.createElement('span');
+    avBtn.className = 'vs-avatar-btn';
+    avBtn.setAttribute('role', 'button');
+    avBtn.setAttribute('tabindex', '0');
+    avBtn.title = '查看立绘大图';
+    var avUrl = getPortraitData(role.key).avatar || getSelectedPortraitUrl(role.key);
+    if (avUrl){
+      var avImg = document.createElement('img');
+      avImg.src = avUrl; avImg.alt = role.name; avImg.loading = 'lazy'; avImg.referrerPolicy = 'no-referrer';
+      avImg.onerror = function(){ avBtn.textContent = role.name.charAt(0); };
+      avBtn.appendChild(avImg);
+    } else {
+      avBtn.textContent = role.name.charAt(0);
+    }
+    avBtn.onclick = function(ev){ ev.stopPropagation(); openGlobalGallery(role.key); };
+    avBtn.onkeydown = function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.stopPropagation(); openGlobalGallery(role.key); } };
+    head.appendChild(avBtn);
+
+    var ident = document.createElement('span'); ident.className = 'vs-role-ident';
+    var nRow = document.createElement('span'); nRow.className = 'vs-role-name-row';
+    var nm = document.createElement('span'); nm.className = 'vs-role-name'; nm.textContent = role.name;
+    nRow.appendChild(nm);
+    var sb = document.createElement('span');
+    sb.className = 'vs-role-badge ' + (isPresent ? 'here' : 'away');
+    sb.textContent = isPresent ? '在场' : '不在场';
+    nRow.appendChild(sb);
+    if (isPartner){ var pb = document.createElement('span'); pb.className = 'vs-role-badge'; pb.textContent = '搭档'; nRow.appendChild(pb); }
+    var tg = document.createElement('span'); tg.className = 'vs-role-tag'; tg.textContent = role.tag;
+    ident.appendChild(nRow); ident.appendChild(tg); head.appendChild(ident);
+
+    var right = document.createElement('span'); right.className = 'vs-role-right';
+    var af = document.createElement('span'); af.className = 'vs-role-aff'; af.textContent = '好感 ' + aff;
+    var chev = document.createElement('span'); chev.className = 'vs-role-chev'; chev.textContent = isOpen ? '−' : '+';
+    right.appendChild(af); right.appendChild(chev); head.appendChild(right);
+
+    head.onclick = function(){
+      expandedRoles[expKey] = !expandedRoles[expKey];
+      var openNow = !!expandedRoles[expKey];
+      card.classList.toggle('is-open', openNow);
+      head.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+      chev.textContent = openNow ? '−' : '+';
+    };
+    card.appendChild(head);
+
+    var body = document.createElement('div'); body.className = 'vs-role-body';
+    var pWrap = document.createElement('div'); pWrap.className = 'vs-role-portrait-wrap';
+    var pBox = document.createElement('div'); pBox.className = 'vs-role-portrait'; pBox.title = '点击放大查看立绘';
+    var pUrl = getSelectedPortraitUrl(role.key);
+    if (pUrl){
+      var im = document.createElement('img'); im.src = pUrl; im.alt = role.name; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+      im.onerror = function(){ pBox.innerHTML = '<span class="vs-portrait-mono">' + role.name.charAt(0) + '</span><span>暂无立绘</span><span class="vs-zoom-pill">⤢ 图库</span>'; };
+      pBox.appendChild(im);
+      var zp = document.createElement('span'); zp.className = 'vs-zoom-pill'; zp.textContent = '⤢ 放大';
+      pBox.appendChild(zp);
+    } else {
+      pBox.innerHTML = '<span class="vs-portrait-mono">' + role.name.charAt(0) + '</span><span>暂无立绘</span><span class="vs-zoom-pill">⤢ 图库</span>';
+    }
+    pBox.onclick = function(){ openGlobalGallery(role.key); };
+    var pCap = document.createElement('div'); pCap.className = 'vs-role-portrait-cap'; pCap.textContent = getSelectedPortraitLabel(role.key);
+    pWrap.appendChild(pBox); pWrap.appendChild(pCap); body.appendChild(pWrap);
+
+    var fs = document.createElement('div'); fs.className = 'vs-role-fields';
+    var barRow = document.createElement('div'); barRow.className = 'vs-aff-bar-wrap';
+    var bLbl = document.createElement('span'); bLbl.textContent = '好感';
+    var bTrack = document.createElement('span'); bTrack.className = 'vs-aff-bar';
+    var bFill = document.createElement('span'); bFill.className = 'vs-aff-fill'; bFill.style.width = aff + '%';
+    bTrack.appendChild(bFill);
+    var bNum = document.createElement('strong'); bNum.textContent = aff + '/100';
+    barRow.appendChild(bLbl); barRow.appendChild(bTrack); barRow.appendChild(bNum);
+    fs.appendChild(barRow);
+    appendRoleField(fs, '当前行动', pickStr(d, ['当前行动','行动'], '—'), '');
+    appendRoleField(fs, '当前想法', pickStr(d, ['当前想法','内心话','想法'], '—'), 'thought');
+    appendRoleField(fs, '穿着', pickStr(d, ['当前穿着','穿着','着装'], '—'), 'wear');
+    if (nsfwOn){
+      var st = document.createElement('div'); st.className = 'vs-role-section-title'; st.textContent = '亲密状态'; fs.appendChild(st);
+      appendRoleField(fs, '性欲', Math.round(clamp(d['性欲'], 0, 100, 0)) + ' / 100', 'nsfw');
+      appendRoleField(fs, '眼神动向', pickStr(d, ['眼神动向','眼神','眼部状态'], '—'), 'nsfw');
+      appendRoleField(fs, '胸部状态', pickStr(d, ['胸部状态','胸部'], '—'), 'nsfw');
+      appendRoleField(fs, '小穴状态', pickStr(d, ['小穴状态','小穴'], '—'), 'nsfw');
+      appendRoleField(fs, '臀部状态', pickStr(d, ['臀部状态','臀部'], '—'), 'nsfw');
+      if (futaOn){
+        appendRoleField(fs, '扶她状态', pickStr(d, ['扶她状态'], '否'), 'futa');
+        appendRoleField(fs, '肉棒状态', pickStr(d, ['肉棒状态','肉棒'], '—'), 'futa');
+      }
+    }
+    body.appendChild(fs); card.appendChild(body);
+    return card;
+  }
+  function syncFoldUI(){
+    var mb = byId('vs-main-absent-box');
+    if (!mb) return;
+    mb.classList.toggle('is-open', !!mainAbsentOpen);
+    byId('vs-main-absent-btn').setAttribute('aria-expanded', mainAbsentOpen ? 'true' : 'false');
+    byId('vs-main-absent-chev').textContent = mainAbsentOpen ? '−' : '+';
+  }
+  function renderRolePanel(sd){
+    var pObj = sd['在场'] || {};
+    var rState = sd['角色'] || {};
+    var partner = String(sd['搭档'] || '');
+    var nsfwOn = asBool(sd['NSFW场景']);
+    var futaOn = !!(sd['扩展'] && asBool(sd['扩展']['扶她总开关']));
+    var present = []; var mainAbsent = [];
+    for (var i = 0; i < ROLE_DATA.length; i++){
+      var r = ROLE_DATA[i];
+      if (asBool(pObj[r.key])) present.push(r);
+      else if (r.main) mainAbsent.push(r);
+    }
+
+    var cur = byId('vs-current-roles'); cur.innerHTML = '';
+    byId('vs-present-count').textContent = present.length + ' 位';
+    if (!present.length){
+      var emp = document.createElement('div'); emp.className = 'vs-absent-empty'; emp.textContent = '当前无角色在场'; cur.appendChild(emp);
+    } else {
+      var autoOpenHere = present.length <= 2;
+      for (var j = 0; j < present.length; j++){
+        var pr = present[j];
+        var pd = (rState[pr.key] && typeof rState[pr.key] === 'object') ? rState[pr.key] : {};
+        var isP = partner && (partner === pr.name || partner.indexOf(pr.key) >= 0);
+        cur.appendChild(buildRoleCard(pr, pd, true, isP, nsfwOn, futaOn, autoOpenHere));
+      }
+    }
+
+    var mWrap = byId('vs-main-absent-box'); var mBox = byId('vs-main-absent-roles'); mBox.innerHTML = '';
+    if (!mainAbsent.length){
+      mWrap.style.display = 'none';
+    } else {
+      mWrap.style.display = 'block';
+      for (var mi = 0; mi < mainAbsent.length; mi++){
+        var mr = mainAbsent[mi];
+        var md = (rState[mr.key] && typeof rState[mr.key] === 'object') ? rState[mr.key] : {};
+        var mP = partner && (partner === mr.name || partner.indexOf(mr.key) >= 0);
+        mBox.appendChild(buildRoleCard(mr, md, false, mP, nsfwOn, futaOn, false));
+      }
+      byId('vs-main-absent-count').textContent = mainAbsent.length + ' 位';
+    }
+    syncFoldUI();
+  }
+
+  function showDetail(item, btn){
+    var btns = byId('vs-groups').querySelectorAll('.vs-pill');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    if (btn) btn.classList.add('active');
+    selectedWord = item;
+    preAccent = false; preElong = false;
+    byId('vs-pre-accent').classList.remove('on');
+    byId('vs-pre-elong').classList.remove('on');
+    byId('vs-d-name').textContent = item.w + '・' + item.info.n;
+    byId('vs-d-meta').textContent = item.info.g + '・' + item.lv + ' ' + (LV_TXT[item.lv] || '初识');
+    byId('vs-d-desc').textContent = item.info.d;
+    byId('vs-d-sub').textContent = item.info.h || '';
+    byId('vs-d-sub').style.display = item.info.h ? 'block' : 'none';
+    byId('vs-detail').classList.add('show');
+  }
+  function updateIntensityUI(){
+    var bs = byId('vs-intensity').querySelectorAll('.vs-seg-btn');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-int') === intensity);
+  }
+  function calcLoadEst(rootsObj, singleCap, useDual){
+    var len = queue.length;
+    if (!len) return {lo:0, hi:0, over:0};
+    var lo = 0; var hi = 0;
+    if (len === 1){ lo = 1; hi = 1; }
+    else if (len === 2){ lo = 2; hi = 2; }
+    else if (len === 3){ lo = 4; hi = 4; }
+    else { lo = 6; hi = 8; }
+    var hasDra = false; var hasUnmMod = false; var elongN = 0;
+    for (var i = 0; i < queue.length; i++){
+      var q = queue[i];
+      if (q.w === 'Dra') hasDra = true;
+      if (q.elong) elongN++;
+      if (!q.isFrag && (q.accent || q.elong) && (!rootsObj[q.w] || rootsObj[q.w] === '○')) hasUnmMod = true;
+    }
+    if (len === 2 && hasUnmMod) hi += 1;
+    if (len === 3 && hasDra){ lo += 1; hi += 2; }
+    lo += elongN; hi += elongN;
+    if (intensity === '重'){ lo += 1; hi += 1; }
+    var over = (!useDual && len > singleCap) ? (len - singleCap) : 0;
+    if (over > 0){ lo += over * 5; hi += over * 5; }
+    if (useDual){ lo = Math.ceil(lo / 2); hi = Math.ceil(hi / 2); }
+    return {lo:lo, hi:hi, over:over};
+  }
+  function buildCastText(sd){
+    if (!queue.length) return '';
+    var hasDua = false; var hasFrag = false; var tokens = [];
+    for (var i = 0; i < queue.length; i++){
+      if (queue[i].w === 'Dua') hasDua = true;
+      if (queue[i].isFrag) hasFrag = true;
+      tokens.push(formatSlotToken(queue[i]));
+    }
+    var cap = Math.round(clamp(sd['单人词长上限'], 1, 4, 2));
+    var showDualToggle = (queue.length > cap || queue.length >= 3 || hasDua);
+    var useDual = showDualToggle ? dualMode : false;
+    var modeTag = hasFrag ? '残音试读' : (useDual ? '双人合吟' : (queue.length > cap ? '单人强念' : '单人'));
+    var note = byId('vs-note').value.trim();
+    return '【吟唱｜' + intensity + '｜' + modeTag + '】' + tokens.join(' ') + (note ? ('（' + note + '）') : '');
+  }
+  function renderComposer(){
+    var sd = lastSd || DEFAULT_SD;
+    var rootsObj = sd['词根'] || {};
+    var cap = Math.round(clamp(sd['单人词长上限'], 1, 4, 2));
+    var partner = String(sd['搭档'] || '未分配');
+    var sBox = byId('vs-slots'); sBox.innerHTML = '';
+    var hasDua = false; var hasFrag = false; var seen = {}; var dups = [];
+    if (!queue.length){
+      sBox.innerHTML = '<span class="vs-slot-empty">点选词根或残词</span>';
+    } else {
+      for (var qi = 0; qi < queue.length; qi++){
+        (function(idx, item){
+          if (item.w === 'Dua') hasDua = true;
+          if (item.isFrag) hasFrag = true;
+          if (!item.isFrag){ if (seen[item.w] && dups.indexOf(item.w) < 0) dups.push(item.w); seen[item.w] = true; }
+          var chip = document.createElement('span'); chip.className = 'vs-slot' + (item.isFrag ? ' frag' : '');
+          var lbl = document.createElement('span'); lbl.className = 'vs-root-code';
+          lbl.textContent = item.isFrag ? ('残音:' + item.w) : (item.w + (LEX[item.w] ? (' ' + LEX[item.w].n) : ''));
+          chip.appendChild(lbl);
+          if (!item.isFrag){
+            var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'vs-slot-mini' + (item.accent ? ' on' : ''); ab.textContent = '重';
+            ab.onclick = function(){ item.accent = !item.accent; renderComposer(); };
+            var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'vs-slot-mini' + (item.elong ? ' on' : ''); eb.textContent = '延';
+            eb.onclick = function(){ item.elong = !item.elong; renderComposer(); };
+            chip.appendChild(ab); chip.appendChild(eb);
+          }
+          if (idx > 0){ var lBtn = document.createElement('button'); lBtn.type = 'button'; lBtn.className = 'vs-slot-act'; lBtn.textContent = '←'; lBtn.onclick = function(){ var t = queue[idx - 1]; queue[idx - 1] = queue[idx]; queue[idx] = t; renderComposer(); }; chip.appendChild(lBtn); }
+          if (idx < queue.length - 1){ var rBtn = document.createElement('button'); rBtn.type = 'button'; rBtn.className = 'vs-slot-act'; rBtn.textContent = '→'; rBtn.onclick = function(){ var t2 = queue[idx + 1]; queue[idx + 1] = queue[idx]; queue[idx] = t2; renderComposer(); }; chip.appendChild(rBtn); }
+          var x = document.createElement('button'); x.type = 'button'; x.className = 'vs-slot-act'; x.textContent = '×';
+          x.onclick = function(){ queue.splice(idx, 1); renderComposer(); };
+          chip.appendChild(x); sBox.appendChild(chip);
+        })(qi, queue[qi]);
+      }
+    }
+    var showDualRow = (queue.length > cap || queue.length >= 3 || hasDua);
+    if (!showDualRow) dualMode = false;
+    byId('vs-mode-row').classList.toggle('show', showDualRow);
+    byId('vs-mode-single').classList.toggle('on', !dualMode);
+    byId('vs-mode-dual').classList.toggle('on', dualMode);
+    byId('vs-mode-hint').textContent = dualMode ? (partner === '未分配' ? '合吟平摊' : ('搭档：' + partner)) : '';
+    byId('vs-slot-count').textContent = queue.length + ' / ' + cap;
+
+    var est = calcLoadEst(rootsObj, cap, showDualRow && dualMode);
+    var estEl = byId('vs-load-est');
+    estEl.textContent = '负荷 +' + (est.lo === est.hi ? est.lo : (est.lo + '～' + est.hi));
+    estEl.classList.toggle('over', est.over > 0);
+
+    var warns = [];
+    if (est.over > 0) warns.push('超上限 ' + est.over + ' 词（+' + (est.over * 5) + '）');
+    if (queue.length >= 5 && !(showDualRow && dualMode)) warns.push('5 词须双人合吟');
+    if (dups.length) warns.push('重复词：' + dups.join('、'));
+    var wBox = byId('vs-warn');
+    if (warns.length){ wBox.classList.add('show'); wBox.textContent = warns.join('｜'); }
+    else { wBox.classList.remove('show'); }
+    var txt = buildCastText(sd);
+    byId('vs-preview').textContent = txt || '—';
+  }
+  function renderSavedSpells(sd){
+    var arr = getSavedSpells(sd);
+    byId('vs-saved-count').textContent = arr.length ? (arr.length + ' 条') : '';
+    var list = byId('vs-saved-list'); list.innerHTML = '';
+    if (!arr.length){
+      var emp = document.createElement('div'); emp.className = 'vs-empty'; emp.textContent = '暂无保存的术式'; list.appendChild(emp); return;
+    }
+    for (var i = 0; i < arr.length; i++){
+      (function(idx, sp){
+        var row = document.createElement('div'); row.className = 'vs-saved-item';
+        var main = document.createElement('div'); main.className = 'vs-saved-main';
+        var top = document.createElement('div'); top.className = 'vs-saved-top';
+        var nm = document.createElement('span'); nm.className = 'vs-saved-name'; nm.textContent = String(sp['名称'] || '未命名');
+        var tg = document.createElement('span'); tg.className = 'vs-tag'; tg.textContent = String(sp['力度'] || sp['腔位'] || '中');
+        var sq = document.createElement('span'); sq.className = 'vs-saved-seq'; sq.textContent = String(sp['词串'] || '');
+        top.appendChild(nm); top.appendChild(tg); top.appendChild(sq); main.appendChild(top);
+        if (sp['备注']){ var mm = document.createElement('div'); mm.className = 'vs-saved-memo'; mm.textContent = String(sp['备注']); main.appendChild(mm); }
+        var btns = document.createElement('div'); btns.className = 'vs-saved-btns';
+        var ldBtn = document.createElement('button'); ldBtn.type = 'button'; ldBtn.className = 'vs-btn mini'; ldBtn.textContent = '载入';
+        ldBtn.onclick = function(){
+          queue = parseFormulaStr(sp['词串']).slice(0, 5);
+          var pwr = String(sp['力度'] || sp['腔位'] || '中');
+          intensity = (pwr.indexOf('轻') >= 0 || pwr.indexOf('气') >= 0) ? '轻' : (pwr.indexOf('重') >= 0 || pwr.indexOf('胸') >= 0 ? '重' : '中');
+          updateIntensityUI();
+          if (sp['备注'] && !byId('vs-note').value.trim()) byId('vs-note').value = String(sp['备注']);
+          renderComposer(); toast('已载入');
+        };
+        var dlBtn = document.createElement('button'); dlBtn.type = 'button'; dlBtn.className = 'vs-btn ghost mini'; dlBtn.textContent = '删';
+        dlBtn.onclick = function(){
+          var next = getSavedSpells(lastSd).slice();
+          next.splice(idx, 1); lastSd['自创术式'] = next;
+          persistSavedSpells(next); renderSavedSpells(lastSd); toast('已删除');
+        };
+        btns.appendChild(ldBtn); btns.appendChild(dlBtn);
+        row.appendChild(main); row.appendChild(btns); list.appendChild(row);
+      })(i, arr[i]);
+    }
+  }
+  function renderCastPanel(sd){
+    var rootsObj = sd['词根'] || {};
+    var rKeys = Object.keys(rootsObj);
+    var groupOrder = ['律动','物象','感映','律尺','秘传'];
+    var grouped = {'律动':[],'物象':[],'感映':[],'律尺':[],'秘传':[]};
+    var pubLearned = 0;
+    for (var i = 0; i < rKeys.length; i++){
+      var w = rKeys[i]; var lv = rootsObj[w];
+      if (lv !== '○' && lv !== '◐' && lv !== '●') lv = '○';
+      var info = LEX[w] ? LEX[w] : {n:'古音',c:'ex',g:'秘传',h:'',d:'已破译音根。'};
+      if (LEX[w]) pubLearned++;
+      grouped[info.g].push({w:w,lv:lv,info:info});
+    }
+    byId('vs-known-count').textContent = rKeys.length + ' 词';
+    var gBox = byId('vs-groups'); gBox.innerHTML = '';
+    if (!rKeys.length){ gBox.innerHTML = '<div class="vs-empty">暂无已学词根</div>'; }
+    else {
+      for (var gi = 0; gi < groupOrder.length; gi++){
+        var gn = groupOrder[gi]; var list = grouped[gn];
+        if (!list.length) continue;
+        var row = document.createElement('div'); row.className = 'vs-group';
+        var gl = document.createElement('span'); gl.className = 'vs-glabel'; gl.textContent = gn; row.appendChild(gl);
+        for (var li = 0; li < list.length; li++){
+          (function(it){
+            var b = document.createElement('button'); b.type = 'button';
+            b.className = 'vs-pill cat-' + it.info.c + (selectedWord && selectedWord.w === it.w ? ' active' : '');
+            var rc = document.createElement('span'); rc.className = 'vs-root-code'; rc.textContent = it.w;
+            var nm = document.createElement('span'); nm.textContent = ' ' + it.info.n + ' ';
+            var dt = document.createElement('span'); dt.className = 'vs-dot'; dt.textContent = it.lv;
+            b.appendChild(rc); b.appendChild(nm); b.appendChild(dt);
+            b.onclick = function(){ showDetail(it, b); };
+            row.appendChild(b);
+          })(list[li]);
+        }
+        gBox.appendChild(row);
+      }
+    }
+    var frags = Array.isArray(sd['残词']) ? sd['残词'].filter(Boolean) : [];
+    var fWrap = byId('vs-frag-wrap'); var fList = byId('vs-frag-list'); fList.innerHTML = '';
+    if (!frags.length){ fWrap.style.display = 'none'; }
+    else {
+      fWrap.style.display = 'block';
+      for (var fi = 0; fi < frags.length; fi++){
+        (function(raw){
+          var tok = extractFragToken(raw);
+          var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'vs-pill frag'; fb.textContent = tok; fb.title = raw;
+          fb.onclick = function(){ if (queue.length >= 5){ toast('封顶 5 词'); return; } queue.push({w:tok,isFrag:true,accent:false,elong:false}); renderComposer(); };
+          fList.appendChild(fb);
+        })(frags[fi]);
+      }
+    }
+    byId('vs-codex-count').textContent = pubLearned + ' / 24';
+    var cGrid = byId('vs-codex-grid'); cGrid.innerHTML = '';
+    var allKeys = Object.keys(LEX);
+    for (var ck = 0; ck < allKeys.length; ck++){
+      var cw = allKeys[ck]; var ci = LEX[cw]; var known = (cw in rootsObj);
+      var cc = document.createElement('div'); cc.className = 'vs-codex-card' + (known ? '' : ' locked');
+      var ct = document.createElement('div'); ct.className = 'vs-codex-top';
+      var cn = document.createElement('span'); cn.className = 'vs-root-code'; cn.textContent = cw;
+      var cm = document.createElement('span'); cm.className = 'vs-subtle'; cm.textContent = known ? (ci.n + '・' + rootsObj[cw]) : ci.g;
+      ct.appendChild(cn); ct.appendChild(cm); cc.appendChild(ct);
+      var cd = document.createElement('div'); cd.className = 'vs-codex-desc'; cd.textContent = known ? ci.d : '未习得';
+      cc.appendChild(cd); cGrid.appendChild(cc);
+    }
+    updateIntensityUI(); renderComposer(); renderSavedSpells(sd);
+  }
+  function renderSchedulePanel(sd){
+    var info = parseTimeInfo(sd['时间']);
+    if (!manualView){ viewSeason = info.season; viewDay = info.day; }
+    var isToday = (viewSeason === info.season && viewDay === info.day);
+    var sData = SEASONS[viewSeason];
+    var cycle = ((viewDay - 1) % 7) + 1;
+    var anchor = sData.anchors[viewDay] || null;
+    var exc = (viewSeason === info.season) ? getDayException(sd, viewDay) : '';
+    byId('vs-day-heading').textContent = isToday ? '今日安排' : (viewSeason + '・第' + viewDay + '日');
+    byId('vs-today-meta').textContent = (isToday ? (viewSeason + '第' + viewDay + '日' + (info.slot ? ('・' + info.slot) : '')) : ('第' + cycle + '日循环'));
+    byId('vs-today-back').style.display = isToday ? 'none' : 'inline-block';
+    var noticeEl = byId('vs-today-notice');
+    var schedBox = byId('vs-today-schedule'); schedBox.innerHTML = '';
+    var hideClasses = sData.isBreak || cycle === 7 || !!exc || (anchor && anchor.kind === 'holiday');
+    if (hideClasses){
+      noticeEl.style.display = 'block';
+      noticeEl.className = sData.isBreak ? 'vs-sched-notice break' : 'vs-sched-notice';
+      if (exc) noticeEl.textContent = exc;
+      else if (sData.isBreak) noticeEl.textContent = sData.title + (anchor ? ('・' + anchor.text) : '・停课休整。');
+      else if (anchor && anchor.kind === 'holiday') noticeEl.textContent = anchor.text;
+      else noticeEl.textContent = '休息日・全天停课。';
+      schedBox.style.display = 'none';
+    } else {
+      if (anchor){ noticeEl.style.display = 'block'; noticeEl.className = 'vs-sched-notice break'; noticeEl.textContent = anchor.text; }
+      else { noticeEl.style.display = 'none'; }
+      schedBox.style.display = 'flex';
+      var slots = SCHEDULE[cycle - 1].slots;
+      for (var i = 0; i < slots.length; i++){
+        var sl = slots[i];
+        var row = document.createElement('div');
+        row.className = 'vs-slot-row' + (isToday && info.slot && sl.time === info.slot ? ' current' : '');
+        var tm = document.createElement('span'); tm.className = 'vs-slot-time'; tm.textContent = sl.time;
+        var inf = document.createElement('div'); inf.className = 'vs-slot-info';
+        var nm = document.createElement('span'); nm.className = 'vs-slot-name'; nm.textContent = sl.name; inf.appendChild(nm);
+        var subParts = []; if (sl.teacher) subParts.push(sl.teacher); if (sl.room) subParts.push(sl.room);
+        if (subParts.length){ var sb = document.createElement('span'); sb.className = 'vs-slot-sub'; sb.textContent = subParts.join('・'); inf.appendChild(sb); }
+        row.appendChild(tm); row.appendChild(inf); schedBox.appendChild(row);
+      }
+    }
+    var sTabs = byId('vs-season-tabs').querySelectorAll('.vs-season-btn');
+    for (var st = 0; st < sTabs.length; st++) sTabs[st].classList.toggle('on', sTabs[st].getAttribute('data-season') === viewSeason);
+    byId('vs-cal-meta').textContent = sData.title + '・' + sData.days + '日';
+    var grid = byId('vs-cal-grid'); grid.innerHTML = '';
+    for (var d = 1; d <= sData.days; d++){
+      (function(dayNum){
+        var cyc = ((dayNum - 1) % 7) + 1;
+        var an = sData.anchors[dayNum] || null;
+        var dExc = (viewSeason === info.season) ? getDayException(sd, dayNum) : '';
+        var cell = document.createElement('button'); cell.type = 'button';
+        var cCls = 'vs-cal-cell';
+        if (dExc || (an && an.kind === 'holiday')) cCls += ' holiday';
+        else if (an && an.kind === 'exam') cCls += ' exam';
+        else if (sData.isBreak || cyc === 7) cCls += ' rest';
+        if (viewSeason === info.season && dayNum === info.day) cCls += ' today';
+        if (dayNum === viewDay) cCls += ' selected';
+        cell.className = cCls; cell.textContent = String(dayNum);
+        var tagTxt = dExc ? '例' : (an ? an.tag : (cyc === 7 && !sData.isBreak ? '休' : ''));
+        if (tagTxt){ var sp = document.createElement('span'); sp.className = 'vs-cal-tag'; sp.textContent = tagTxt; cell.appendChild(sp); }
+        cell.onclick = function(){ manualView = true; viewDay = dayNum; renderSchedulePanel(lastSd); };
+        grid.appendChild(cell);
+      })(d);
+    }
+  }
+
+  function setTab(name, remember){
+    var tabs = rootEl.querySelectorAll('.vs-tab');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-tab') === name;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = rootEl.querySelectorAll('.vs-panel');
+    for (var j = 0; j < panels.length; j++) panels[j].classList.toggle('active', panels[j].getAttribute('data-panel') === name);
+    if (remember){ try { window.localStorage.setItem('vespera.vs.tab', name); } catch (e) {} }
+  }
+  function renderState(force){
+    var res = readStatData();
+    var sig = buildSig(res) + '|' + JSON.stringify(portraitSelections) + '|' + manifestStatus;
+    if (!force && sig === lastSig) return res;
+    lastSig = sig;
+    var sd = res.sd; lastSd = sd;
+    var nsfwOn = asBool(sd['NSFW场景']);
+    var futaOn = !!(sd['扩展'] && asBool(sd['扩展']['扶她总开关']));
+    rootEl.classList.toggle('is-nsfw', nsfwOn);
+
+    byId('vs-loc-chip').textContent = sd['地点'] ? ('・' + sd['地点']) : '';
+    byId('vs-time-chip').textContent = sd['时间'] || '';
+    byId('vs-partner-chip').textContent = sd['搭档'] && sd['搭档'] !== '未分配' ? ('搭档：' + sd['搭档']) : '搭档未定';
+    byId('vs-silver-chip').textContent = Math.max(0, Math.round(clamp(sd['银铢'], 0, 99999, 60))) + ' 银';
+    var ld = sd['负荷'] || {};
+    var lv = Math.round(clamp(ld['值'], 0, 20, 0));
+    var lc = byId('vs-load-chip');
+    lc.textContent = '负荷 ' + lv + '/20';
+    lc.className = 'vs-chip ' + (lv >= 15 ? 'load-hi' : (lv >= 10 ? 'load-mid' : 'load-ok'));
+
+    var syncEl = byId('vs-sync-chip');
+    syncEl.classList.toggle('live', res.live);
+    syncEl.title = res.live ? ('来源：' + res.source) : '未检测到 MVU 变量';
+    byId('vs-src-txt').textContent = res.live ? '已同步' : '未连接';
+
+    byId('vs-contract-badge').style.display = asBool(sd['保密契约']) ? 'inline-block' : 'none';
+    byId('vs-ext-badge').style.display = futaOn ? 'inline-block' : 'none';
+    byId('vs-nsfw-badge').style.display = nsfwOn ? 'inline-block' : 'none';
+
+    renderStatusPanel(sd);
+    renderRolePanel(sd);
+    renderCastPanel(sd);
+    renderSchedulePanel(sd);
+    return res;
+  }
+  function scheduleRefresh(){
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(function(){ try { bindEvents(); renderState(false); } catch (e) {} }, 80);
+  }
+  function bindEvents(){
+    var hosts = getHosts(); var mvu = getMvu(); var ctx = getSTContext();
+    var baseEvents = ['MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_SWIPED','MESSAGE_DELETED','MESSAGE_SENT','CHARACTER_MESSAGE_RENDERED','USER_MESSAGE_RENDERED','CHAT_CHANGED','GENERATION_ENDED'];
+    var rawMvuEvents = ['mag_variable_update_ended','variable_update_ended'];
+    if (mvu && mvu.events && mvu.events.VARIABLE_UPDATE_ENDED) rawMvuEvents.push(mvu.events.VARIABLE_UPDATE_ENDED);
+    for (var hi = 0; hi < hosts.length; hi++){
+      var h = hosts[hi]; var evOn = null;
+      try { if (typeof h.eventOn === 'function') evOn = h.eventOn; else if (h.TavernHelper && typeof h.TavernHelper.eventOn === 'function') evOn = h.TavernHelper.eventOn; } catch (e) {}
+      var tEv = null; try { tEv = h.tavern_events || null; } catch (e) {}
+      if (evOn){
+        for (var m = 0; m < rawMvuEvents.length; m++){ var mk = 'eon_' + hi + '_' + rawMvuEvents[m]; if (!boundKeys[mk]){ try { evOn(rawMvuEvents[m], scheduleRefresh); boundKeys[mk] = true; } catch (e) {} } }
+        if (tEv){ for (var b = 0; b < baseEvents.length; b++){ var evName = tEv[baseEvents[b]]; if (!evName) continue; var bk = 'eon_' + hi + '_' + evName; if (!boundKeys[bk]){ try { evOn(evName, scheduleRefresh); boundKeys[bk] = true; } catch (e) {} } } }
+      }
+      var es = null; try { es = h.eventSource || (ctx && ctx.eventSource) || null; } catch (e) {}
+      if (es && typeof es.on === 'function'){
+        for (var m2 = 0; m2 < rawMvuEvents.length; m2++){ var mk2 = 'es_' + hi + '_' + rawMvuEvents[m2]; if (!boundKeys[mk2]){ try { es.on(rawMvuEvents[m2], scheduleRefresh); boundKeys[mk2] = true; } catch (e) {} } }
+        if (tEv){ for (var b2 = 0; b2 < baseEvents.length; b2++){ var evName2 = tEv[baseEvents[b2]]; if (!evName2) continue; var bk2 = 'es_' + hi + '_' + evName2; if (!boundKeys[bk2]){ try { es.on(evName2, scheduleRefresh); boundKeys[bk2] = true; } catch (e) {} } } }
+      }
+    }
+  }
+
+  byId('vs-open-gallery').onclick = function(){ try { openGlobalGallery(''); } catch (e) {} };
+  byId('vs-main-absent-btn').onclick = function(){ mainAbsentOpen = !mainAbsentOpen; syncFoldUI(); };
+  byId('vs-pre-accent').onclick = function(){ preAccent = !preAccent; this.classList.toggle('on', preAccent); };
+  byId('vs-pre-elong').onclick = function(){ preElong = !preElong; this.classList.toggle('on', preElong); };
+  byId('vs-add-btn').onclick = function(){
+    if (!selectedWord) return;
+    if (queue.length >= 5){ toast('封顶 5 词'); return; }
+    queue.push({w:selectedWord.w, isFrag:false, accent:preAccent, elong:preElong});
+    preAccent = false; preElong = false;
+    byId('vs-pre-accent').classList.remove('on'); byId('vs-pre-elong').classList.remove('on');
+    renderComposer();
+  };
+  var intBtns = byId('vs-intensity').querySelectorAll('.vs-seg-btn');
+  for (var ib = 0; ib < intBtns.length; ib++){
+    (function(bt){ bt.onclick = function(){ intensity = bt.getAttribute('data-int'); updateIntensityUI(); renderComposer(); }; })(intBtns[ib]);
+  }
+  byId('vs-mode-single').onclick = function(){ dualMode = false; renderComposer(); };
+  byId('vs-mode-dual').onclick = function(){ dualMode = true; renderComposer(); };
+  byId('vs-note').oninput = renderComposer;
+  byId('vs-clear').onclick = function(){ queue = []; intensity = '中'; dualMode = false; byId('vs-note').value = ''; updateIntensityUI(); renderComposer(); };
+  byId('vs-copy').onclick = function(){ var txt = buildCastText(lastSd); if (!txt){ toast('请先选词'); return; } copyFallback(txt).then(function(ok){ toast(ok ? '已复制' : '复制失败'); }); };
+  byId('vs-send').onclick = function(){ sendToInput(buildCastText(lastSd), '已填入'); };
+  byId('vs-save-open').onclick = function(){
+    if (!queue.length){ toast('请先选词'); return; }
+    byId('vs-save-box').classList.toggle('show');
+    if (!byId('vs-save-memo').value.trim() && byId('vs-note').value.trim()) byId('vs-save-memo').value = byId('vs-note').value.trim();
+  };
+  byId('vs-save-cancel').onclick = function(){ byId('vs-save-box').classList.remove('show'); };
+  byId('vs-save-confirm').onclick = function(){
+    if (!queue.length){ toast('组合栏为空'); return; }
+    var nm = byId('vs-save-name').value.trim() || '未命名';
+    var mm = byId('vs-save-memo').value.trim();
+    var seq = queue.map(formatSlotToken).join(' ');
+    var next = getSavedSpells(lastSd).slice();
+    next.push({'名称':nm,'词串':seq,'力度':intensity,'备注':mm});
+    lastSd['自创术式'] = next;
+    var synced = persistSavedSpells(next);
+    byId('vs-save-name').value = ''; byId('vs-save-memo').value = '';
+    byId('vs-save-box').classList.remove('show');
+    renderSavedSpells(lastSd);
+    toast(synced ? '已保存' : '已本地保存');
+  };
+  var sTabs = byId('vs-season-tabs').querySelectorAll('.vs-season-btn');
+  for (var sb = 0; sb < sTabs.length; sb++){
+    (function(bt){ bt.onclick = function(){ manualView = true; viewSeason = bt.getAttribute('data-season'); viewDay = 1; renderSchedulePanel(lastSd); }; })(sTabs[sb]);
+  }
+  byId('vs-today-back').onclick = function(){ manualView = false; renderSchedulePanel(lastSd); };
+  byId('vs-refresh').onclick = function(ev){ ev.stopPropagation(); try { bindEvents(); var r = renderState(true); toast(r && r.live ? ('已同步 ' + r.source) : '未检测到 MVU'); } catch (e) { toast('刷新失败'); } };
+  byId('vs-toggle').onclick = function(){
+    var col = byId('vs-body').classList.toggle('collapsed');
+    byId('vs-arrow').textContent = col ? '展开' : '收起';
+  };
+  var tabButtons = rootEl.querySelectorAll('.vs-tab');
+  for (var tb = 0; tb < tabButtons.length; tb++){
+    (function(btn){ btn.onclick = function(){ setTab(btn.getAttribute('data-tab'), true); }; })(tabButtons[tb]);
+  }
+
+  try {
+    var mh = getModalHost();
+    if (!mh.win.__vsGalleryListeners) mh.win.__vsGalleryListeners = [];
+    mh.win.__vsGalleryListeners.push(function(){ if (!rootEl.isConnected) return; loadPortraitSelections(); loadCachedManifest(); try { renderState(true); } catch (e) {} });
+  } catch (e) {}
+
+  var savedTab = 'status';
+  try { savedTab = window.localStorage.getItem('vespera.vs.tab') || 'status'; } catch (e) {}
+  if (['status','roles','cast','schedule'].indexOf(savedTab) < 0) savedTab = 'status';
+  setTab(savedTab, false);
+  try { bindEvents(); } catch (e) {}
+  try { renderState(true); } catch (e) {}
+  try { if (String(MANIFEST_URL || '').trim()) fetchManifest(false); } catch (e) {}
+
+  var retryDelays = [150, 450, 1000, 2000, 3500];
+  for (var ri = 0; ri < retryDelays.length; ri++){
+    setTimeout(function(){ if (!rootEl.isConnected) return; try { bindEvents(); renderState(false); } catch (e) {} }, retryDelays[ri]);
+  }
+  pollTimer = setInterval(function(){
+    if (!rootEl.isConnected){ clearInterval(pollTimer); return; }
+    if (document.hidden) return;
+    var ae = document.activeElement;
+    if (ae && rootEl.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    try { bindEvents(); renderState(false); } catch (e) {}
+  }, 1500);
+})();
+</script>
+</body>
+</html>
