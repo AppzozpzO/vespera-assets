@@ -1,42 +1,183 @@
 {
   "baseUrl": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/",
-  "version": "1",
+  "version": "2",
   "roles": {
     "米蕾亚": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298082596_wsl-mly-avatar-00.png",
+      "images": [
+        {
+          "label": "日常",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298079681_wsl-mly-00-日常.png"
+        },
+        {
+          "label": "艺术照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298082388_wsl-mly-01-艺术照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298082242_wsl-mly-02-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298077406_wsl-mly-03-NSFW前戏.png"
+        },
+        {
+          "label": "NSFW事后",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298080912_wsl-mly-04-NSFW事后.png"
+        }
+      ]
     },
     "柯莱特": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298058864_wsl-klt-avatar-00.png",
+      "images": [
+        {
+          "label": "日常",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298052394_wsl-klt-00-日常.png"
+        },
+        {
+          "label": "艺术照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298054036_wsl-klt-01-艺术照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298054574_wsl-klt-02-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298057351_wsl-klt-03-NSFW前戏.png"
+        },
+        {
+          "label": "NSFW事后",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298051599_wsl-klt-04-NSFW事后.png"
+        }
+      ]
     },
     "伊芙琳": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298098031_wsl-yfl-avatar-00.png",
+      "images": [
+        {
+          "label": "日常",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298102413_wsl-yfl-00-日常.png"
+        },
+        {
+          "label": "艺术照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298102156_wsl-yfl-01-艺术照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298098005_wsl-yfl-02-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298100247_wsl-yfl-03-NSFW前戏.png"
+        },
+        {
+          "label": "NSFW事后",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298097863_wsl-yfl-04-NSFW事后.png"
+        }
+      ]
     },
     "克拉拉": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298064318_wsl-kll-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298069524_wsl-kll-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298070774_wsl-kll-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298070644_wsl-kll-02-NSFW前戏.png"
+        }
+      ]
     },
     "玛德琳": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298077092_wsl-mdl-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298080350_wsl-mdl-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298073831_wsl-mdl-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298075629_wsl-mdl-02-NSFW前戏.png"
+        }
+      ]
     },
     "塞琳": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298095312_wsl-sl-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298096760_wsl-sl-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298099807_wsl-sl-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298096666_wsl-sl-02-NSFW前戏.png"
+        }
+      ]
     },
     "诺拉": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298090907_wsl-nl-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298089746_wsl-nl-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298087989_wsl-nl-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298092133_wsl-nl-02-NSFW前戏.png"
+        }
+      ]
     },
     "露西尔": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298074371_wsl-lxe-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298076903_wsl-lxe-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298067635_wsl-lxe-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298072152_wsl-lxe-02-NSFW前戏.png"
+        }
+      ]
     },
     "贝亚特丽丝": {
-      "avatar": "",
-      "images": []
+      "avatar": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298049065_wsl-bytls-avatar-00.png",
+      "images": [
+        {
+          "label": "职业照",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298044671_wsl-bytls-00-职业照.png"
+        },
+        {
+          "label": "NSFW半脱",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298051087_wsl-bytls-01-NSFW半脱.png"
+        },
+        {
+          "label": "NSFW前戏",
+          "url": "https://my-imgbed.linya-9225954fc01a3fd71c0f.workers.dev/file/1798298046526_wsl-bytls-02-NSFW前戏.png"
+        }
+      ]
     }
   }
 }
